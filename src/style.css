@@ -1,0 +1,139 @@
+:root {
+  --ink: #23402b;
+  --paper: #fffdf3;
+  --green: #2f9e4f;
+  --red: #e0352f;
+  --blue: #1e8bff;
+  --soil: #7d4f26;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  color: var(--ink);
+  font-family: 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Yu Gothic UI', Meiryo, 'Noto Sans CJK JP', sans-serif;
+  font-weight: 700;
+  background: #d3edf8;
+}
+
+#game { position: fixed; inset: 0; display: block; }
+
+/* ---- 画面の切り替え ---- */
+#hud, section { display: none; }
+[data-screen='playing'] #hud { display: grid; }
+[data-screen='title'] #title-screen,
+[data-screen='result'] #result-screen { display: flex; }
+
+/* ---- プレイ中 ---- */
+#hud {
+  position: fixed;
+  inset: 16px 16px auto;
+  grid-template-columns: 1fr minmax(160px, 420px) 1fr;
+  gap: 16px;
+  align-items: start;
+  pointer-events: none;
+}
+#hud > div {
+  padding: 10px 16px;
+  background: rgb(255 253 243 / 0.92);
+  border-radius: 14px;
+}
+.hud-stats { justify-self: start; display: grid; gap: 2px; font-size: 15px; white-space: nowrap; }
+.hud-stats strong { display: inline-block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.hud-stats div:last-child strong { color: var(--red); }
+.hud-label { font-size: 14px; margin-bottom: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hud-drone { justify-self: end; width: 180px; }
+.hud-drone.active { color: #fff; background: var(--blue) !important; }
+
+.bar { height: 12px; border-radius: 6px; background: #d8dfc8; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--green); }
+.hud-drone .bar i { background: var(--blue); }
+.hud-drone.active .bar { background: rgb(255 255 255 / 0.3); }
+.hud-drone.active .bar i { background: #fff; }
+
+/* ---- タイトル / 結果 ---- */
+section {
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 2.6vh, 24px);
+  padding: 24px clamp(24px, 6vw, 96px);
+  overflow-y: auto;
+}
+
+h1, h2 {
+  line-height: 1.15;
+  font-weight: 900;
+  color: #fff;
+  -webkit-text-stroke: 0.22em var(--green);
+  paint-order: stroke fill;
+}
+h1 { font-size: clamp(34px, min(5.2vw, 10vh), 76px); }
+h1 span { display: block; }
+h1 span:nth-child(1) { font-size: 0.72em; }
+h1 span:nth-child(2) { color: #ffe14d; }
+h2 { font-size: clamp(34px, 5vw, 64px); -webkit-text-stroke-color: var(--soil); }
+.cleared h2 { -webkit-text-stroke-color: var(--green); color: #ffe14d; }
+
+#title-screen > p, dl {
+  padding: 10px 18px;
+  background: rgb(255 253 243 / 0.92);
+  border-radius: 14px;
+}
+
+button {
+  padding: 14px 56px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--red);
+  box-shadow: 0 6px 0 #9c1f1b;
+  cursor: pointer;
+}
+button:hover { background: #ee4a43; }
+button:active { transform: translateY(4px); box-shadow: 0 2px 0 #9c1f1b; }
+button:focus-visible { outline: 4px solid var(--blue); outline-offset: 4px; }
+
+dl { display: grid; gap: 8px; font-size: 15px; }
+dl div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+dt { min-width: 132px; }
+dd { margin: 0; }
+.drone-key { color: #0b66c9; }
+kbd {
+  display: inline-block;
+  min-width: 26px;
+  margin-right: 3px;
+  padding: 2px 7px;
+  text-align: center;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+}
+
+#result-screen { align-items: flex-start; }
+#result-screen p, .final { padding: 8px 18px; background: rgb(255 253 243 / 0.92); border-radius: 14px; }
+.final strong { display: block; font-size: clamp(40px, 6vw, 64px); line-height: 1.1; color: var(--red); font-variant-numeric: tabular-nums; }
+#result-screen .hint { font-size: 14px; }
+
+@media (max-width: 720px) {
+  #hud { grid-template-columns: 1fr 1fr; gap: 8px; inset: 8px 8px auto; }
+  .hud-progress { grid-column: 1 / -1; grid-row: 2; }
+  .hud-drone { width: 100%; max-width: 170px; }
+}
+@media (max-aspect-ratio: 11/10) {
+  section { align-items: center !important; text-align: center; }
+  #title-screen { justify-content: flex-start; }
+  #title-screen > p { margin-bottom: auto; }
+  dl { text-align: left; }
+}
