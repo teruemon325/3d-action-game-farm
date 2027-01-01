@@ -1,15 +1,10 @@
 import * as THREE from 'three';
-import { CONFIG } from './config.js';
+import { CONFIG, HARVEST } from './config.js';
 
 const PLAYER_HALF_X = 0.28;
 const PLAYER_HALF_Z = 0.25;
 const JUMP_MARGIN = 0.15; // 見た目より少しだけ甘い判定にする
 const CLEAR_RUN = 13; // ゴール後に走り抜ける距離
-const SPARK = {
-  apple: ['#ff4a3d', '#ffd84d', '#ffffff'],
-  crop: ['#ff9a2e', '#7ddb5a', '#ffffff'],
-  drone: ['#4fc3ff', '#a8f4ff', '#ffffff'],
-};
 
 /** state: 'title' → 'playing' → 'clear' | 'over' */
 export class Game {
@@ -22,12 +17,21 @@ export class Game {
 
   #resetStats() {
     this.score = 0;
-    this.apples = 0;
+    this.harvest = Object.fromEntries(Object.keys(HARVEST).map((kind) => [kind, 0]));
     this.charge = 0; // ドローン出動までに自力で集めた数
     this.droneTime = 0;
     this.stateTime = 0;
     this.speed = CONFIG.speedStart;
     this.resultShown = false;
+  }
+
+  get apples() {
+    return this.harvest.apple;
+  }
+
+  /** りんごと野菜を合わせた収穫数 */
+  get total() {
+    return Object.values(this.harvest).reduce((a, b) => a + b, 0);
   }
 
   get distance() {
@@ -110,14 +114,22 @@ export class Game {
 
   #collect(item) {
     this.course.take(item);
-    this.effects.burst(item.object.position, SPARK[item.kind], item.kind === 'drone' ? 24 : 10, 4, this.speed);
+    const { position } = item.object;
     if (item.kind === 'drone') {
+      this.effects.burst(position, ['#4fc3ff', '#a8f4ff', '#ffffff'], 24, 4, this.speed);
       this.#startDrone();
-    } else if (item.kind === 'crop') {
-      this.score += CONFIG.cropScore;
+      return;
+    }
+
+    const info = HARVEST[item.kind];
+    this.harvest[item.kind]++;
+    this.score += info.score;
+    if (info.rare) this.effects.jackpot(position, ['#ffd02e', '#fff2a8', '#ffffff', '#ff9a2e'], this.speed);
+    else this.effects.burst(position, [info.color, '#ffd84d', '#ffffff'], 10, 4, this.speed);
+
+    if (item.kind !== 'apple') {
+      this.ui.announce(info);
     } else {
-      this.score += CONFIG.appleScore;
-      this.apples++;
       this.player.setBasket(this.apples);
       // ドローンが集めた分は数えない(永久に続いてしまうため)
       if (!item.attracted && ++this.charge >= CONFIG.droneApples) this.#startDrone();
@@ -177,13 +189,14 @@ export class Game {
   #showResult() {
     if (this.resultShown) return;
     this.resultShown = true;
-    this.ui.showResult({ cleared: this.state === 'clear', score: this.score, apples: this.apples, distance: this.distance });
+    this.ui.showResult({ cleared: this.state === 'clear', score: this.score, harvest: this.harvest, total: this.total, distance: this.distance });
   }
 
   #updateHud() {
     this.ui.updateHud({
       score: this.score,
       apples: this.apples,
+      total: this.total,
       distance: this.distance,
       droneTime: this.droneTime,
       charge: this.charge,

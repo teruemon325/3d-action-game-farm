@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CONFIG } from './config.js';
+import { CONFIG, HARVEST } from './config.js';
+import { createCrop } from './crops.js';
 import { createDroneModel } from './drone.js';
-import { add, addInstances, glow, lambert, pick, rand } from './primitives.js';
+import { add, addInstances, glow, lambert, pick, pickWeighted, rand } from './primitives.js';
 
 const { lanes, goalDistance } = CONFIG;
 const START_Z = 40; // スタート地点より手前にも景色を置く
@@ -15,7 +16,6 @@ const M = {
   halo: new THREE.MeshBasicMaterial({ color: '#ff7a5c', transparent: true, opacity: 0.22, depthWrite: false }),
   ring: new THREE.MeshBasicMaterial({ color: '#4fc3ff' }),
   leaf: lambert('#3fae4a'),
-  carrot: glow('#ff8a1f', 0.3),
   wood: lambert('#b57a3f'),
   woodDark: lambert('#7d4f26'),
   straw: lambert('#e3bb55'),
@@ -31,8 +31,6 @@ const G = {
   halo: new THREE.SphereGeometry(0.56, 16, 12),
   stem: new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6),
   leaf: new THREE.SphereGeometry(0.12, 8, 6),
-  carrot: new THREE.ConeGeometry(0.24, 0.85, 12),
-  carrotLeaf: new THREE.ConeGeometry(0.09, 0.45, 6),
   ring: new THREE.TorusGeometry(0.85, 0.06, 8, 32),
   crate: new THREE.BoxGeometry(1.25, 1.05, 1.1),
   slatH: new THREE.BoxGeometry(1.37, 0.14, 1.22),
@@ -58,13 +56,6 @@ function createApple() {
   add(g, G.stem, M.woodDark, 0, 0.37, 0, false);
   add(g, G.leaf, M.leaf, 0.12, 0.41, 0, false).scale.set(1, 0.35, 0.6);
   add(g, G.halo, M.halo, 0, 0, 0, false);
-  return g;
-}
-
-function createCarrot() {
-  const g = new THREE.Group();
-  add(g, G.carrot, M.carrot).rotation.x = Math.PI;
-  for (const a of [-0.45, 0, 0.45]) add(g, G.carrotLeaf, M.leaf, a * -0.35, 0.58, 0).rotation.z = a * -1;
   return g;
 }
 
@@ -126,7 +117,9 @@ const OBSTACLES = {
   crate: { create: createCrate, halfX: 0.62, halfZ: 0.55, height: 1.05 },
   hay: { create: createHayRoll, halfX: 0.68, halfZ: 0.5, height: 1.1 },
 };
-const PICKUPS = { apple: createApple, crop: createCarrot, drone: createDroneItem };
+// ここにない種類は crops.js の野菜
+const PICKUPS = { apple: createApple, drone: createDroneItem };
+const SPIN = { apple: 2, drone: 1.5, crop: 1.2 }; // 回転の速さ (rad/s)
 
 export class Course {
   constructor() {
@@ -148,6 +141,9 @@ export class Course {
 
     const last = goalDistance - 28;
     const droneAt = [0.25, 0.6].map((t) => t * goalDistance);
+    // 二子さといもは1コースに1〜2個だけ
+    const satoimoAt = [rand(0.1, 0.5)];
+    if (Math.random() < CONFIG.satoimoSecondChance) satoimoAt.push(rand(0.65, 0.9));
     let d = 34;
     while (d < last) {
       const t = d / goalDistance;
@@ -175,10 +171,16 @@ export class Course {
       if (droneAt.length && mid > droneAt[0]) {
         droneAt.shift();
         this.#addPickup('drone', safe, mid, 1.2);
+      } else if (satoimoAt.length && mid > satoimoAt[0] * goalDistance) {
+        satoimoAt.shift();
+        this.#addPickup('satoimo', safe, mid, 1.1);
       } else {
         const lane = Math.random() < 0.6 ? safe : Math.floor(rand(0, 3));
-        const bonus = Math.random() < 0.25;
-        for (let i = -1; i <= 1; i++) this.#addPickup(bonus && i === 0 ? 'crop' : 'apple', lane, mid + i * 1.8, 0.9);
+        const crop = Math.random() < CONFIG.cropChance ? pickWeighted(HARVEST) : null;
+        for (let i = -1; i <= 1; i++) {
+          if (crop && i === 0) this.#addPickup(crop, lane, mid, 1.05);
+          else this.#addPickup('apple', lane, mid + i * 2, 0.9);
+        }
       }
       d += gap;
     }
@@ -194,7 +196,7 @@ export class Course {
   }
 
   #addPickup(kind, lane, distance, y) {
-    const object = PICKUPS[kind]();
+    const object = PICKUPS[kind]?.() ?? createCrop(kind);
     object.position.set(lanes[lane], y, -distance);
     this.dynamic.add(object);
     this.pickups.push({ kind, object, baseY: y, attracted: false, taken: false });
@@ -215,8 +217,8 @@ export class Course {
       const { object } = p;
       object.visible = inView(object.position.z);
       if (!object.visible) continue;
-      object.rotation.y += dt * (p.kind === 'drone' ? 1.5 : 3);
-      if (!p.attracted) object.position.y = p.baseY + Math.sin(this.time * 4 + object.position.z) * 0.08;
+      object.rotation.y += dt * (SPIN[p.kind] ?? SPIN.crop);
+      if (!p.attracted) object.position.y = p.baseY + Math.sin(this.time * 3 + object.position.z) * 0.12;
       object.userData.spin?.(dt);
     }
   }

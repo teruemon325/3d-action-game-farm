@@ -3,8 +3,12 @@ import * as THREE from 'three';
 export const lambert = (color, options = {}) =>
   new THREE.MeshLambertMaterial({ color, ...options });
 
-export const glow = (color, intensity = 0.6) =>
-  new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity });
+export const glow = (color, intensity = 0.6, options = {}) =>
+  new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity, ...options });
+
+/** 艶のある材質。shininess が大きいほど鋭く光る */
+export const glossy = (color, intensity = 0.2, shininess = 60) =>
+  new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: intensity, specular: '#8a8a8a', shininess });
 
 /** 影付きメッシュを作って親に追加する */
 export function add(parent, geometry, material, x = 0, y = 0, z = 0, shadow = true) {
@@ -36,6 +40,12 @@ export function addInstances(parent, geometry, material, items, castShadow = tru
 }
 
 export const rand = (min, max) => min + Math.random() * (max - min);
+/** weight の比率に従って { キー: { weight } } からキーを1つ選ぶ */
+export function pickWeighted(table) {
+  const entries = Object.entries(table).filter(([, v]) => v.weight > 0);
+  let r = Math.random() * entries.reduce((sum, [, v]) => sum + v.weight, 0);
+  return (entries.find(([, v]) => (r -= v.weight) < 0) ?? entries[0])[0];
+}
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /** フレームレートに依存しない補間 */
 export const damp = THREE.MathUtils.damp;

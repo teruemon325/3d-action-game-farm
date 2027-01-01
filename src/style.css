@@ -42,7 +42,8 @@ body {
 }
 .hud-stats { justify-self: start; display: grid; gap: 2px; font-size: 15px; white-space: nowrap; }
 .hud-stats strong { display: inline-block; font-size: 24px; font-variant-numeric: tabular-nums; }
-.hud-stats div:last-child strong { color: var(--red); }
+#total { color: var(--red); }
+.hud-stats .sub { font-size: 13px; }
 .hud-label { font-size: 14px; margin-bottom: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hud-drone { justify-self: end; width: 180px; }
 .hud-drone.active { color: #fff; background: var(--blue) !important; }
@@ -52,6 +53,21 @@ body {
 .hud-drone .bar i { background: var(--blue); }
 .hud-drone.active .bar { background: rgb(255 255 255 / 0.3); }
 .hud-drone.active .bar i { background: #fff; }
+
+#toast {
+  position: fixed;
+  top: 88px; /* 前方のコースを隠さない高さ */
+  left: 50%;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 4px solid var(--crop);
+  background: var(--paper);
+  font-size: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+#toast.rare { font-size: 32px; padding: 12px 32px; color: #7a3d00; background: #ffe14d; border-color: #fff; }
 
 /* ---- タイトル / 結果 ---- */
 section {
@@ -108,6 +124,7 @@ dl div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 dt { min-width: 132px; }
 dd { margin: 0; }
 .drone-key { color: #0b66c9; }
+.rare-key { color: #96590a; }
 kbd {
   display: inline-block;
   min-width: 26px;
@@ -122,12 +139,27 @@ kbd {
 }
 
 #result-screen { align-items: flex-start; }
-#result-screen p, .final { padding: 8px 18px; background: rgb(255 253 243 / 0.92); border-radius: 14px; }
+#result-screen p, .final, .harvest { padding: 8px 18px; background: rgb(255 253 243 / 0.92); border-radius: 14px; }
 .final strong { display: block; font-size: clamp(40px, 6vw, 64px); line-height: 1.1; color: var(--red); font-variant-numeric: tabular-nums; }
+#final-bonus { font-size: 13px; }
+.harvest { max-width: 440px; }
+.harvest strong { font-size: 26px; color: var(--red); }
+#harvest-list { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; list-style: none; font-size: 14px; }
+#harvest-list li::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--crop);
+}
+#result-screen { gap: clamp(8px, 1.8vh, 18px); }
 #result-screen .hint { font-size: 14px; }
 
 @media (max-width: 720px) {
   #hud { grid-template-columns: 1fr 1fr; gap: 8px; inset: 8px 8px auto; }
+  #toast { top: 168px; }
   .hud-progress { grid-column: 1 / -1; grid-row: 2; }
   .hud-drone { width: 100%; max-width: 170px; }
 }
