@@ -27,7 +27,7 @@ export function createDroneModel() {
       blades.push(add(group, bladeGeo, ARM, x, 0.14, z, false));
     }
   }
-  group.userData.spin = (dt) => blades.forEach((b) => { b.rotation.y += dt * 30; });
+  group.userData.animate = (dt) => blades.forEach((b) => { b.rotation.y += dt * 30; });
   return group;
 }
 
@@ -67,6 +67,6 @@ export class DroneBuddy {
     this.object.scale.setScalar(this.scale);
     this.object.rotation.z = (player.x + 1.35 - p.x) * -0.25;
     this.beam.material.opacity = 0.18 + Math.sin(this.time * 9) * 0.07;
-    this.object.userData.spin(dt);
+    this.object.userData.animate(dt);
   }
 }

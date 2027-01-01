@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { add, damp, lambert } from './primitives.js';
 
-const HORIZON = '#d3edf8';
 const SHADOW_SIZE = 64;
 const SHADOW_MAP = 2048;
 
@@ -13,17 +12,19 @@ export function createStage(canvas) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(HORIZON);
-  scene.fog = new THREE.Fog(HORIZON, 45, 150);
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.Fog('#ffffff');
 
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 900);
 
-  const backdrop = createBackdrop();
+  const backdrop = new THREE.Group();
+  const backdrops = new Map(); // 一度作った遠景は使い回す
   scene.add(backdrop);
 
   // 環境光 + 影付きの平行光
-  scene.add(new THREE.HemisphereLight('#eaf7ff', '#9dbb72', 1.9));
-  const sun = new THREE.DirectionalLight('#fff3d6', 2.3);
+  const ambient = new THREE.HemisphereLight();
+  scene.add(ambient);
+  const sun = new THREE.DirectionalLight();
   const sunOffset = new THREE.Vector3(-20, 34, 16);
   sun.castShadow = true;
   sun.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
@@ -40,6 +41,24 @@ export function createStage(canvas) {
     const d = v.dot(axis);
     v.addScaledVector(axis, Math.round(d / texel) * texel - d);
   };
+
+  /** 空・山・フォグ・ライトをステージの季節に切り替える */
+  function setStage({ id, theme }) {
+    const { sky, fog, light } = theme;
+    scene.background.set(sky.horizon);
+    scene.fog.color.set(sky.horizon);
+    [scene.fog.near, scene.fog.far] = fog;
+    ambient.color.set(light.sky);
+    ambient.groundColor.set(light.ground);
+    ambient.intensity = light.ambient;
+    sun.color.set(light.sun);
+    sun.intensity = light.sunPower;
+    if (!backdrops.has(id)) {
+      backdrops.set(id, createBackdrop(theme));
+      backdrop.add(backdrops.get(id));
+    }
+    backdrops.forEach((group, key) => { group.visible = key === id; });
+  }
 
   function resize() {
     const { innerWidth: w, innerHeight: h } = window;
@@ -95,6 +114,7 @@ export function createStage(canvas) {
 
   return {
     scene,
+    setStage,
     update,
     resetCamera: () => { snapCamera = true; },
     render: () => renderer.render(scene, camera),
@@ -102,15 +122,15 @@ export function createStage(canvas) {
 }
 
 /** カメラと一緒に動く遠景(空・雲・岩手山) */
-function createBackdrop() {
+function createBackdrop({ sky: skyTheme, mountain }) {
   const group = new THREE.Group();
 
   // 空: 頂点カラーのグラデーション
   const skyGeo = new THREE.SphereGeometry(800, 24, 32);
   const pos = skyGeo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const low = new THREE.Color(HORIZON);
-  const high = new THREE.Color('#3fa4ea');
+  const low = new THREE.Color(skyTheme.horizon);
+  const high = new THREE.Color(skyTheme.top);
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const t = THREE.MathUtils.clamp(pos.getY(i) / 800 / 0.55, 0, 1);
@@ -133,22 +153,23 @@ function createBackdrop() {
 
   // 岩手山: 右はなだらか、左はごつごつした「片富士」
   const SUMMIT = 98;
-  const iwate = far('#7fa3c4');
+  const iwate = far(mountain.body);
   cone(iwate, 30, -480, 250, SUMMIT, 0.35, 9);
   cone(iwate, -95, -470, 130, 72, 0.9, 6);
   cone(iwate, -175, -465, 120, 50, 0.2, 5);
-  // 山頂の雪(本体と同じ傾斜で少しだけ大きい)
-  const snow = add(group, new THREE.ConeGeometry(250 * 0.28, SUMMIT * 0.28, 9, 1, true), far('#ffffff'), 30, SUMMIT - 2 - SUMMIT * 0.14 + 1, -480, false);
-  snow.rotation.y = 0.35;
+  if (mountain.snow) {
+    const snow = add(group, createSnowCap(250, SUMMIT, 9, mountain.snow), far('#ffffff'), 30, SUMMIT - 2, -480, false);
+    snow.rotation.y = 0.35;
+  }
 
   // 手前の里山
-  const hills = [far('#8fbf9a'), far('#a3cca3')];
+  const hills = mountain.hills.map(far);
   [[-330, 190, 42], [-210, 130, 26], [-70, 120, 20], [120, 150, 25], [260, 170, 40], [390, 190, 50]].forEach(
     ([x, r, h], i) => cone(hills[i % 2], x, -400 + (i % 2) * 30, r, h, i, 6),
   );
 
   // 雲
-  const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false });
+  const cloudMat = new THREE.MeshBasicMaterial({ color: skyTheme.cloud, fog: false });
   const puff = new THREE.SphereGeometry(1, 12, 8);
   [[-230, 165, 20], [-90, 205, 15], [110, 180, 19], [270, 150, 23]].forEach(([x, y, s]) => {
     [[-1.3, -0.1, 0.75], [0, 0.15, 1.1], [1.25, -0.05, 0.85], [2.2, -0.2, 0.5]].forEach(([dx, dy, r]) => {
@@ -156,4 +177,24 @@ function createBackdrop() {
     });
   });
   return group;
+}
+
+/** 円錐の山肌に沿った、裾がぎざぎざの雪。range は山頂からの割合 [短い所, 長い所] */
+function createSnowCap(radius, height, segments, [min, max]) {
+  const STEPS = 6; // 1つの面をいくつに刻むか
+  const edge = (i) => {
+    const n = i % (segments * STEPS);
+    const face = Math.floor(n / STEPS);
+    const u = (n % STEPS) / STEPS;
+    const corner = (k) => new THREE.Vector3(Math.sin((k / segments) * Math.PI * 2) * radius, -height, Math.cos((k / segments) * Math.PI * 2) * radius);
+    const depth = min + (max - min) * (n % 2 ? 0.45 + 0.55 * Math.abs(Math.sin(n * 2.7)) : 0.25 * Math.abs(Math.cos(n * 1.9)));
+    return corner(face).lerp(corner(face + 1), u).multiplyScalar(depth);
+  };
+  const points = [];
+  for (let i = 0; i < segments * STEPS; i++) points.push(new THREE.Vector3(), edge(i), edge(i + 1));
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  geo.scale(1.015, 1, 1.015); // 山肌よりわずかに外側
+  geo.translate(0, 0.8, 0);
+  geo.computeVertexNormals();
+  return geo;
 }

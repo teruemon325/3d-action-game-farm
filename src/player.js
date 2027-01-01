@@ -11,13 +11,13 @@ const LEAF = lambert('#4fc45a', { side: THREE.DoubleSide });
 const STRAW = lambert('#ffd23f');
 const WICKER = lambert('#a86b32', { side: THREE.DoubleSide });
 const CYAN = new THREE.MeshBasicMaterial({ color: '#5cf0ff' });
-const APPLE = glow('#e8262a', 0.25);
 
 const FACE_CAMERA = 0; // モデルの正面は +Z(カメラ側)
 const FACE_FORWARD = Math.PI;
 
 export class Player {
   constructor() {
+    this.slide = null; // レーン移動の滑り(config.js の STAGES 参照)
     this.object = new THREE.Group(); // 位置
     this.tilt = new THREE.Group(); // 傾き
     this.model = new THREE.Group(); // 向き
@@ -35,6 +35,7 @@ export class Player {
   reset(pose) {
     this.pose = pose;
     this.lane = 1;
+    this.velocityX = 0;
     this.velocityY = 0;
     this.grounded = true;
     this.jumpBuffer = 0;
@@ -43,7 +44,7 @@ export class Player {
     this.position.set(0, 0, 0);
     this.tilt.rotation.set(0, 0, 0);
     if (pose === 'idle') this.model.rotation.y = FACE_CAMERA;
-    this.setBasket(0);
+    this.basket.forEach((m) => { m.visible = false; });
   }
 
   setPose(pose) {
@@ -59,16 +60,42 @@ export class Player {
     this.jumpBuffer = CONFIG.jumpBuffer;
   }
 
-  /** 収穫数に応じてカゴの中のりんごを増やす */
-  setBasket(apples) {
-    this.basketApples.forEach((m, i) => { m.visible = apples > i * 5; });
+  /** 5個集めるごとに、カゴの中身を1つ増やす(最後に取ったものの色) */
+  fillBasket(total, color) {
+    const ball = this.basket[Math.floor((total - 1) / 5)];
+    if (!ball || ball.visible) return;
+    ball.visible = true;
+    ball.material.color.set(color);
+    ball.material.emissive.set(color);
+  }
+
+  #moveX(dt, targetX) {
+    const p = this.position;
+    if (!this.slide) {
+      const before = p.x;
+      p.x = damp(p.x, targetX, CONFIG.laneChangeRate, dt);
+      this.velocityX = dt > 0 ? (p.x - before) / dt : 0;
+      return;
+    }
+    // 雪道: ばねのように加速し、わずかに行き過ぎてから収まる(細かく刻んでfpsによる差をなくす)
+    const { response, friction } = this.slide;
+    const steps = Math.ceil(dt * 120);
+    for (let i = 0; i < steps; i++) {
+      const h = dt / steps;
+      this.velocityX += ((targetX - p.x) * response * response - 2 * friction * response * this.velocityX) * h;
+      p.x += this.velocityX * h;
+    }
+    if (Math.abs(targetX - p.x) < 0.004 && Math.abs(this.velocityX) < 0.04) {
+      p.x = targetX;
+      this.velocityX = 0;
+    }
   }
 
   update(dt, speed) {
     this.time += dt;
     const p = this.position;
     const targetX = CONFIG.lanes[this.lane];
-    if (this.pose !== 'crash') p.x = damp(p.x, targetX, CONFIG.laneChangeRate, dt);
+    if (this.pose !== 'crash') this.#moveX(dt, targetX);
     if (this.pose === 'run') p.z -= speed * dt;
 
     // ジャンプと重力
@@ -239,10 +266,10 @@ export class Player {
     for (const [y, r] of [[0.25, 0.34], [0.03, 0.305], [-0.22, 0.26]]) {
       add(basket, new THREE.TorusGeometry(r, 0.032, 6, 20), lambert('#c98a48'), 0, y, 0).rotation.x = Math.PI / 2;
     }
-    const appleGeo = new THREE.SphereGeometry(0.125, 12, 10);
-    this.basketApples = [
+    const ballGeo = new THREE.SphereGeometry(0.125, 12, 10);
+    this.basket = [
       [0, 0.1, 0], [0.16, 0.12, 0.08], [-0.16, 0.12, 0.06], [0.05, 0.14, -0.17],
       [-0.12, 0.2, -0.12], [0.13, 0.26, -0.04], [-0.03, 0.3, 0.05], [0, 0.4, -0.06],
-    ].map(([x, y, z]) => add(basket, appleGeo, APPLE, x, y, z));
+    ].map(([x, y, z]) => add(basket, ballGeo, glow('#e8262a', 0.25), x, y, z));
   }
 }

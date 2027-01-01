@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { add, glossy, glow, lambert } from './primitives.js';
+import { add, glossy, glow, lambert, lathe } from './primitives.js';
 
 /**
  * 野菜のモデル。すべて原点中心・高さ1m前後で、正面は +Z。
- * 名前・得点・出やすさは config.js の HARVEST にある。
+ * 名前と得点は config.js の HARVEST、出やすさは STAGES にある。
  */
 
 /** 球をなめらかに歪ませて、いもらしいゴツゴツを付ける */
@@ -22,12 +22,6 @@ function lumpySphere(radius, amount, seed) {
   return geo;
 }
 
-/** [半径, 高さ] の並びを回転させた形 */
-const lathe = (points) => new THREE.LatheGeometry(
-  new THREE.SplineCurve(points.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(24).map((p) => p.setX(Math.max(0, p.x))),
-  20,
-);
-
 /** 球の表面に沿って小さな部品を置く */
 function onSurface(mesh, radius, theta, phi) {
   mesh.position.setFromSphericalCoords(radius, phi, theta);
@@ -36,9 +30,6 @@ function onSurface(mesh, radius, theta, phi) {
 }
 
 const M = {
-  // 土や草に埋もれないよう、野菜は明るい光の玉で包む
-  halo: new THREE.MeshBasicMaterial({ color: '#fff6c8', transparent: true, opacity: 0.2, depthWrite: false }),
-  gold: new THREE.MeshBasicMaterial({ color: '#ffd02e' }),
   carrot: glow('#ff8a1f', 0.3),
   leaf: lambert('#3fae4a'),
   calyx: glow('#3fb548', 0.25),
@@ -69,12 +60,9 @@ const cucumberCurve = new THREE.QuadraticBezierCurve3(
 const leafShell = (radius, width, top) => new THREE.SphereGeometry(radius, 10, 12, (Math.PI - width) / 2, width, top, 2.2 - top);
 
 const G = {
-  halo: new THREE.SphereGeometry(0.72, 20, 14),
   carrot: new THREE.ConeGeometry(0.24, 0.85, 12),
   carrotLeaf: new THREE.ConeGeometry(0.09, 0.45, 6),
   dot: new THREE.SphereGeometry(0.05, 8, 6),
-  star: new THREE.OctahedronGeometry(0.1),
-  goldRing: new THREE.TorusGeometry(0.82, 0.045, 8, 36),
   satoimo: lumpySphere(0.42, 0.035, 1.3),
   ring: new THREE.TorusGeometry(1, 0.035, 6, 26),
   potato: lumpySphere(0.4, 0.085, 4.1),
@@ -115,13 +103,13 @@ function addCalyx(parent, y, count, droop, scale = 1) {
   add(calyx, G.stem, M.calyx, 0, 0.08, 0);
 }
 
-const MODELS = {
+export const CROPS = {
   carrot(g) {
     add(g, G.carrot, M.carrot).rotation.x = Math.PI;
     for (const a of [-0.45, 0, 0.45]) add(g, G.carrotLeaf, M.leaf, a * -0.35, 0.58, 0).rotation.z = -a;
   },
 
-  // 二子さといも: 横じまのある丸いいも + 金の輪と星(レアの目印)
+  // 二子さといも: 横じまのある丸いいも
   satoimo(g) {
     add(g, G.satoimo, M.satoimo).scale.set(0.94, 1.12, 0.94);
     for (const y of [-0.24, -0.06, 0.13, 0.29]) {
@@ -131,11 +119,6 @@ const MODELS = {
       ring.scale.set(r, r, 0.5);
     }
     add(g, G.dot, M.satoimoBud, 0, 0.47, 0, false).scale.set(2.2, 2, 2.2);
-    add(g, G.goldRing, M.gold, 0, 0, 0, false).rotation.x = Math.PI / 2 - 0.35;
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      add(g, G.star, M.gold, Math.cos(a) * 0.82, 0.35 + (i % 2) * 0.25, Math.sin(a) * 0.82, false);
-    }
   },
 
   potato(g) {
@@ -214,12 +197,3 @@ const MODELS = {
     addCalyx(g, 0.35, 5, 0.25, 1.15);
   },
 };
-
-export function createCrop(kind) {
-  const group = new THREE.Group();
-  const model = new THREE.Group();
-  MODELS[kind](model);
-  group.add(model);
-  if (kind !== 'satoimo') add(group, G.halo, M.halo, 0, 0, 0, false);
-  return group;
-}

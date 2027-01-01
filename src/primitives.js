@@ -39,12 +39,20 @@ export function addInstances(parent, geometry, material, items, castShadow = tru
   return mesh;
 }
 
+/** [半径, 高さ] の並びを回転させた形 */
+export const lathe = (points) => new THREE.LatheGeometry(
+  new THREE.SplineCurve(points.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(24).map((p) => p.setX(Math.max(0, p.x))),
+  20,
+);
+
 export const rand = (min, max) => min + Math.random() * (max - min);
-/** weight の比率に従って { キー: { weight } } からキーを1つ選ぶ */
-export function pickWeighted(table) {
-  const entries = Object.entries(table).filter(([, v]) => v.weight > 0);
-  let r = Math.random() * entries.reduce((sum, [, v]) => sum + v.weight, 0);
-  return (entries.find(([, v]) => (r -= v.weight) < 0) ?? entries[0])[0];
+/** min 以上 max 以下の整数 */
+export const randInt = (min, max) => Math.floor(rand(min, max + 1));
+/** { キー: 出やすさ } の比率に従ってキーを1つ選ぶ */
+export function pickWeighted(weights) {
+  const entries = Object.entries(weights);
+  let r = Math.random() * entries.reduce((sum, [, w]) => sum + w, 0);
+  return (entries.find(([, w]) => (r -= w) < 0) ?? entries[0])[0];
 }
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /** フレームレートに依存しない補間 */

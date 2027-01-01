@@ -12,11 +12,11 @@
     <div id="hud">
       <div class="hud-stats">
         <div>スコア <strong id="score">0</strong></div>
-        <div>収穫 <strong id="total">0</strong> 個</div>
-        <div class="sub">うち りんご <span id="apples">0</span> 個</div>
+        <div><span id="count-label"></span> <strong id="total">0</strong> 個</div>
+        <div class="sub">うち <span id="featured-name"></span> <span id="featured">0</span> 個</div>
       </div>
       <div class="hud-progress">
-        <div class="hud-label">ゴールまで <strong id="remain">0</strong> m</div>
+        <div class="hud-label"><span id="stage-name"></span><span>ゴールまで <strong id="remain">0</strong> m</span></div>
         <div class="bar"><i id="progress"></i></div>
       </div>
       <div class="hud-drone" id="drone-box">
@@ -28,26 +28,32 @@
     <div id="toast" aria-hidden="true"></div>
 
     <section id="title-screen">
-      <h1><span>テルボの</span><span>わくわく</span><span>ハイテク農園ラン</span></h1>
-      <p>障害物をよけて、りんごと野菜を収穫しながらゴールへ!</p>
+      <h1><span>テルボの<b>わくわく</b></span><span>ハイテク農園ラン</span></h1>
+      <div id="stages" role="radiogroup" aria-label="ステージ選択"></div>
+      <p id="stage-description" aria-live="polite"></p>
       <button id="start" type="button">START</button>
       <dl>
-        <div><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動</dd></div>
+        <div><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
         <div><dt><kbd>Space</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
-        <div><dt class="drone-key">青いドローン</dt><dd>りんごと野菜を自動で収穫</dd></div>
-        <div><dt class="rare-key">二子さといも</dt><dd>金の輪が目印のレア作物(+500点)</dd></div>
+        <div><dt class="drone-key">青いドローン</dt><dd>まわりのアイテムを自動で集める</dd></div>
+        <div><dt class="rare-key" id="stage-rare"></dt><dd>金の輪が目印のレア枠(+<span id="stage-rare-score"></span>点)</dd></div>
       </dl>
     </section>
 
     <section id="result-screen">
+      <p id="result-stage"></p>
       <h2 id="result-title"></h2>
       <p id="result-message"></p>
       <div class="final">最終スコア<strong id="final-score">0</strong><span id="final-bonus"></span></div>
       <div class="harvest">
-        <div>収穫 合計 <strong id="final-total">0</strong> 個</div>
+        <div><span id="result-count-label"></span> 合計 <strong id="final-total">0</strong> 個</div>
         <ul id="harvest-list"></ul>
       </div>
-      <button id="retry" type="button">RETRY</button>
+      <div class="actions">
+        <button id="retry" type="button">RETRY</button>
+        <button id="next" type="button">次のステージへ</button>
+        <button id="to-title" type="button">タイトルへ戻る</button>
+      </div>
       <p class="hint"><kbd>R</kbd> キーでもリトライ</p>
     </section>
 

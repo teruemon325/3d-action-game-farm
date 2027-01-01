@@ -4,32 +4,42 @@ import { CONFIG, HARVEST } from './config.js';
 const PLAYER_HALF_X = 0.28;
 const PLAYER_HALF_Z = 0.25;
 const JUMP_MARGIN = 0.15; // 見た目より少しだけ甘い判定にする
+const SNOW_PUFF = ['#ffffff', '#e4effa', '#c9dcf0'];
 const CLEAR_RUN = 13; // ゴール後に走り抜ける距離
 
 /** state: 'title' → 'playing' → 'clear' | 'over' */
 export class Game {
-  constructor({ player, course, drone, effects, ui }) {
+  constructor({ player, course, drone, effects, ui, stage }) {
     Object.assign(this, { player, course, drone, effects, ui });
     this.state = 'title';
     this.chest = new THREE.Vector3();
+    this.setStage(stage);
+  }
+
+  /** タイトル画面に戻し、ステージを差し替える */
+  setStage(stage) {
+    this.stage = stage;
+    this.state = 'title';
     this.#resetStats();
+    this.player.slide = stage.slide;
+    this.player.reset('idle');
+    this.drone.reset();
+    this.effects.reset();
+    this.course.setStage(stage);
   }
 
   #resetStats() {
     this.score = 0;
     this.harvest = Object.fromEntries(Object.keys(HARVEST).map((kind) => [kind, 0]));
     this.charge = 0; // ドローン出動までに自力で集めた数
+    this.puffTime = 0;
     this.droneTime = 0;
     this.stateTime = 0;
-    this.speed = CONFIG.speedStart;
+    this.speed = this.stage.speed[0];
     this.resultShown = false;
   }
 
-  get apples() {
-    return this.harvest.apple;
-  }
-
-  /** りんごと野菜を合わせた収穫数 */
+  /** 集めたものの合計 */
   get total() {
     return Object.values(this.harvest).reduce((a, b) => a + b, 0);
   }
@@ -65,8 +75,8 @@ export class Game {
   update(dt) {
     this.stateTime += dt;
     if (this.state === 'playing') {
-      const t = Math.min(this.distance / CONFIG.goalDistance, 1);
-      this.speed = THREE.MathUtils.lerp(CONFIG.speedStart, CONFIG.speedEnd, t);
+      const t = Math.min(this.distance / this.stage.goalDistance, 1);
+      this.speed = THREE.MathUtils.lerp(...this.stage.speed, t);
     }
 
     this.player.update(dt, this.speed);
@@ -75,8 +85,9 @@ export class Game {
     if (this.state === 'playing') {
       this.droneTime = Math.max(0, this.droneTime - dt);
       this.#updatePickups(dt);
+      if (this.stage.theme.snowy) this.#updateSnowPuff(dt);
       if (this.#hitObstacle()) this.#gameOver();
-      else if (this.distance >= CONFIG.goalDistance) this.#clear();
+      else if (this.distance >= this.stage.goalDistance) this.#clear();
       this.#updateHud();
     } else if (this.state === 'clear') {
       this.#updateClear();
@@ -87,6 +98,17 @@ export class Game {
     this.course.update(dt, this.player.position.z);
     this.drone.update(dt, this.droneTime > 0, this.player.position);
     this.effects.update(dt);
+  }
+
+  /** 横に滑っている間、足元から小さな雪煙を出す */
+  #updateSnowPuff(dt) {
+    const { position, velocityX, grounded } = this.player;
+    this.puffTime -= dt;
+    if (!grounded || Math.abs(velocityX) < 1.5 || this.puffTime > 0) return;
+    this.puffTime = 0.03;
+    this.foot ??= new THREE.Vector3();
+    this.foot.set(position.x - Math.sign(velocityX) * 0.25, 0.1, position.z + 0.1);
+    this.effects.burst(this.foot, SNOW_PUFF, 3, 1.5, this.speed * 0.75);
   }
 
   #updatePickups(dt) {
@@ -127,13 +149,10 @@ export class Game {
     if (info.rare) this.effects.jackpot(position, ['#ffd02e', '#fff2a8', '#ffffff', '#ff9a2e'], this.speed);
     else this.effects.burst(position, [info.color, '#ffd84d', '#ffffff'], 10, 4, this.speed);
 
-    if (item.kind !== 'apple') {
-      this.ui.announce(info);
-    } else {
-      this.player.setBasket(this.apples);
-      // ドローンが集めた分は数えない(永久に続いてしまうため)
-      if (!item.attracted && ++this.charge >= CONFIG.droneApples) this.#startDrone();
-    }
+    this.player.fillBasket(this.total, info.color);
+    if (item.kind !== 'apple') this.ui.announce(info);
+    // ドローンが集めた分は数えない(永久に続いてしまうため)
+    if (!item.attracted && ++this.charge >= CONFIG.droneCharge) this.#startDrone();
   }
 
   #startDrone() {
@@ -168,7 +187,7 @@ export class Game {
   }
 
   #updateClear() {
-    const left = CONFIG.goalDistance + CLEAR_RUN - this.distance;
+    const left = this.stage.goalDistance + CLEAR_RUN - this.distance;
     if (this.player.pose === 'run') {
       this.speed = Math.max(4, Math.min(this.speed, left * 2.2));
       if (left <= 0) this.player.setPose('cheer');
@@ -189,13 +208,14 @@ export class Game {
   #showResult() {
     if (this.resultShown) return;
     this.resultShown = true;
-    this.ui.showResult({ cleared: this.state === 'clear', score: this.score, harvest: this.harvest, total: this.total, distance: this.distance });
+    this.ui.showResult({ stage: this.stage, cleared: this.state === 'clear', score: this.score, harvest: this.harvest, total: this.total, distance: this.distance });
   }
 
   #updateHud() {
     this.ui.updateHud({
       score: this.score,
-      apples: this.apples,
+      featured: this.harvest[this.stage.featured],
+      goal: this.stage.goalDistance,
       total: this.total,
       distance: this.distance,
       droneTime: this.droneTime,

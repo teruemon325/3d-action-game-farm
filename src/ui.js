@@ -3,14 +3,45 @@ import { CONFIG, HARVEST } from './config.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor({ onStart }) {
+  constructor({ stages, onStart, onSelect, onNext, onTitle }) {
     this.cache = {};
-    for (const id of ['start', 'retry']) {
+    const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle };
+    for (const [id, action] of Object.entries(actions)) {
       $(id).addEventListener('click', (e) => {
         e.currentTarget.blur(); // Space がボタンを再度押さないように
-        onStart();
+        action();
       });
     }
+
+    // ステージ選択(見た目はカード、中身はラジオボタン)
+    this.radios = stages.map(({ id, name, season, level, accent }, i) => {
+      const label = document.createElement('label');
+      label.style.setProperty('--accent', accent);
+      label.innerHTML = '<input type="radio" name="stage"><b></b><span></span><em></em>';
+      const radio = label.querySelector('input');
+      radio.value = id;
+      label.querySelector('b').textContent = season;
+      label.querySelector('span').textContent = name;
+      label.querySelector('em').textContent = level;
+      radio.addEventListener('change', () => onSelect(i));
+      $('stages').append(label);
+      return radio;
+    });
+  }
+
+  /** 選択中のステージに合わせて文言と色を切り替える */
+  setStage(stage, next, isLast) {
+    this.radios.forEach((radio) => { radio.checked = radio.value === stage.id; });
+    document.body.style.setProperty('--accent', stage.accent);
+    $('stage-description').textContent = stage.description;
+    $('stage-rare').textContent = HARVEST[stage.rare.kind].name;
+    $('stage-rare-score').textContent = HARVEST[stage.rare.kind].score;
+    $('stage-name').textContent = stage.name;
+    $('count-label').textContent = stage.countLabel;
+    $('result-count-label').textContent = stage.countLabel;
+    $('featured-name').textContent = HARVEST[stage.featured].name;
+    $('next').textContent = isLast ? '最初のステージへ' : '次のステージへ';
+    $('next').title = next.name;
   }
 
   /** screen: 'title' | 'playing' | 'result'(表示切り替えは CSS 側) */
@@ -25,32 +56,36 @@ export class UI {
     return true;
   }
 
-  updateHud({ score, apples, total, distance, droneTime, charge }) {
-    const goal = CONFIG.goalDistance;
+  updateHud({ score, featured, total, distance, goal, droneTime, charge }) {
     if (this.#text('score', score.toLocaleString()) && score > 0) {
       $('score').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 180);
     }
     this.#text('total', total);
-    this.#text('apples', apples);
+    this.#text('featured', featured);
     this.#text('remain', Math.max(0, Math.ceil(goal - distance)));
     $('progress').style.width = `${Math.min(100, (distance / goal) * 100)}%`;
 
     const active = droneTime > 0;
     $('drone-box').classList.toggle('active', active);
-    this.#text('drone-label', active ? 'ドローン収穫中!' : `ドローンまで ${CONFIG.droneApples - charge} 個`);
-    $('drone-bar').style.width = `${(active ? droneTime / CONFIG.droneDuration : charge / CONFIG.droneApples) * 100}%`;
+    this.#text('drone-label', active ? 'ドローン収穫中!' : `ドローンまで ${CONFIG.droneCharge - charge} 個`);
+    $('drone-bar').style.width = `${(active ? droneTime / CONFIG.droneDuration : charge / CONFIG.droneCharge) * 100}%`;
   }
 
-  /** 野菜を取ったときに名前と得点を出す */
+  /** 取ったものの名前と得点を出す */
   announce({ name, score, color, rare }) {
     const toast = $('toast');
+    const running = toast.getAnimations().length > 0;
+    if (running && !rare && toast.classList.contains('rare')) return; // レアの表示を優先
     toast.textContent = `${name} +${score}`;
     toast.style.setProperty('--crop', color);
     toast.classList.toggle('rare', Boolean(rare));
     toast.getAnimations().forEach((a) => a.cancel());
     toast.animate(
       [
-        { opacity: 0, transform: 'translate(-50%, 16px) scale(0.8)' },
+        // 続けて取ったときは点滅しないよう、表示したまま弾ませる
+        running
+          ? { opacity: 1, transform: 'translate(-50%, 0) scale(1.12)' }
+          : { opacity: 0, transform: 'translate(-50%, 16px) scale(0.8)' },
         { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 0.12 },
         { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 0.75 },
         { opacity: 0, transform: 'translate(-50%, -12px) scale(1)' },
@@ -59,12 +94,14 @@ export class UI {
     );
   }
 
-  showResult({ cleared, score, harvest, total, distance }) {
+  showResult({ stage, cleared, score, harvest, total, distance }) {
     $('result-screen').classList.toggle('cleared', cleared);
     $('result-title').textContent = cleared ? 'ステージクリア!' : 'ゲームオーバー';
     $('result-message').textContent = cleared
-      ? '今日の収穫、大成功!'
-      : `ゴールまで あと ${Math.ceil(CONFIG.goalDistance - distance)} m`;
+      ? stage.clearMessage
+      : `ゴールまで あと ${Math.ceil(stage.goalDistance - distance)} m`;
+    $('result-stage').textContent = stage.name;
+    $('next').hidden = !cleared;
     $('final-score').textContent = score.toLocaleString();
     $('final-bonus').textContent = cleared ? `クリアボーナス +${CONFIG.clearBonus.toLocaleString()} を含む` : '';
     $('final-total').textContent = total;
