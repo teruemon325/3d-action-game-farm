@@ -14,6 +14,14 @@ const HTML = `
     <div class="confirm-row" hidden><button type="button" data-yes>この人に保存</button><button type="button" data-no>別の名前にする</button></div>
   </form>`;
 
+/** スコアの下に出す、ファムロボくんのひとこと。幅が狭いときは「/」の位置で改行する */
+function cheerFor({ isRecord, rankUp, failed }) {
+  if (rankUp) return 'ファムロボくんも/大よろこび!';
+  if (isRecord) return 'ファムロボくんと/新記録!';
+  if (failed) return 'ファムロボくんと/もう一度!';
+  return 'ファムロボくんも/おつかれさま!';
+}
+
 /** 結果画面の「NEW RECORD・ランク・ベスト・あとから登録」 */
 export class RecordPanel {
   constructor({ store, audio }) {
@@ -28,6 +36,9 @@ export class RecordPanel {
     const $ = (selector) => element.querySelector(selector);
 
     this.#updatePlayer(element, key);
+    const failed = key !== 'sorting' && !result.cleared;
+    element.parentElement.querySelector('.cheer').innerHTML = cheerFor({ isRecord, rankUp, failed })
+      .split('/').map((part) => `<span>${part}</span>`).join('');
     $('.new-record').hidden = !isRecord;
     $('.rank-up').hidden = !rankUp;
     if (isRecord || rankUp) this.#celebrate(element, jingle ? 900 : 150);

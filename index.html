@@ -42,7 +42,10 @@
     <div id="toast" aria-hidden="true"></div>
 
     <section id="title-screen">
-      <h1><span><b>わくわく</b></span><span>ハイテク農園</span></h1>
+      <header id="logo">
+        <h1><span><b>わくわく</b></span><span>ハイテク農園</span></h1>
+        <div id="tagline">ファムロボくんとめぐる、収穫＆スマート選果!</div>
+      </header>
       <div id="modes" role="group" aria-labelledby="modes-label">
         <div id="modes-label">▼ モードをえらぶ</div>
         <button id="player-button" type="button" aria-haspopup="dialog"></button>
@@ -61,9 +64,9 @@
       <p class="mode-run" aria-live="polite"><b id="stage-title"></b><span id="stage-description"></span></p>
       <button id="start" type="button">農園ランをスタート</button>
       <dl class="mode-run">
-        <div class="keys"><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
+        <div class="keys"><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>ファムロボくんを左右に動かす(この画面ではステージ選択)</dd></div>
         <div class="keys"><dt><kbd>Space</kbd><kbd>↑</kbd><kbd>W</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
-        <div><dt>スマホ</dt><dd>スワイプ / 下のボタン<span class="touch-only">(左右で移動、上でジャンプ)</span></dd></div>
+        <div><dt>スマホ</dt><dd>スワイプ / ボタン<span class="touch-only">でファムロボくんを操作(上でジャンプ)</span></dd></div>
         <div id="drone-row" hidden><dt class="drone-key">青いドローン</dt><dd>まわりのアイテムを自動で集める</dd></div>
         <div><dt class="rare-key" id="best-name"></dt><dd id="best-note"></dd></div>
       </dl>
@@ -74,7 +77,7 @@
       <h2 id="result-title"></h2>
       <p id="result-message"></p>
       <div class="result-main">
-        <div class="final">最終スコア<strong id="final-score">0</strong><span id="final-bonus"></span></div>
+        <div class="final">最終スコア<strong id="final-score">0</strong><span id="final-bonus"></span><span class="cheer"></span></div>
         <div class="record-panel" id="run-record"></div>
       </div>
       <div class="harvest">

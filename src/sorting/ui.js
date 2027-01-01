@@ -20,7 +20,7 @@ const PLAY_HTML = `
     <p>スマート選果</p>
     <h2>しゅうりょう!</h2>
     <div class="result-main">
-      <div class="final">最終スコア<strong id="sorting-final">0</strong></div>
+      <div class="final">最終スコア<strong id="sorting-final">0</strong><span class="cheer"></span></div>
       <div class="record-panel" id="sorting-record"></div>
     </div>
     <p class="sorting-detail"><span>正解 <b id="sorting-correct"></b> 個</span><span>まちがい <b id="sorting-wrong"></b> 回</span><span>最大コンボ <b id="sorting-max"></b></span></p>
@@ -34,9 +34,9 @@ const PLAY_HTML = `
 const swatch = (bin) => `<span class="swatch" style="--crop:${bin.color}"></span>${HARVEST[bin.kind].name}`;
 const TITLE_HTML = `
   <dl class="mode-sorting">
-    <div class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移動(矢印キーでもOK)</dd></div>
+    <div class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>ファムロボくんを動かす(矢印キーでもOK)</dd></div>
     <div class="keys"><dt><kbd>Space</kbd><kbd>E</kbd></dt><dd>持つ / 入れる</dd></div>
-    <div class="touch-only"><dt>スマホ</dt><dd>左で移動、右のボタンで持つ / 入れる</dd></div>
+    <div class="touch-only"><dt>スマホ</dt><dd>左でファムロボくんを操作、右で持つ / 入れる</dd></div>
     <div><dt>コンテナ</dt><dd class="sorting-bins">${SORTING.bins.map((b) => `<span>${swatch(b)}</span>`).join('')}</dd></div>
     <div><dt class="rare-key">${HARVEST.satoimo.name}</dt><dd>金の輪が目印のレア枠(+${HARVEST.satoimo.score}点)</dd></div>
   </dl>`;
