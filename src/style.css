@@ -300,7 +300,7 @@ kbd {
 @media (max-aspect-ratio: 11/10) {
   section { align-items: center !important; text-align: center; }
   #title-screen { justify-content: flex-start; }
-  #start { margin-top: auto; } /* 空いた中央にテルボを見せる */
+  #start { margin-top: auto; } /* 空いた中央にファムロボくんを見せる */
   #modes-label { justify-self: center; }
   dl { text-align: left; }
   .actions { justify-content: center; }
@@ -363,7 +363,7 @@ kbd {
   #touch-controls button:active { background: rgb(255 253 243 / 0.92); }
   #touch-controls svg { width: 42px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* 横持ち: 中央のテルボを隠さないよう、両手の親指の位置に分ける */
+  /* 横持ち: 中央のファムロボくんを隠さないよう、両手の親指の位置に分ける */
   @media (orientation: landscape) {
     [data-screen='playing'] #touch-controls { justify-content: flex-start; padding-inline: 24px; }
     #touch-left { margin-right: auto; }
@@ -386,7 +386,7 @@ kbd {
   #title-screen { gap: 8px; padding-block: 10px; }
   #title-screen h1 { font-size: 22px; }
   h1 span, h1 span:first-child { display: inline; font-size: 1em; }
-  #modes { gap: 2px 12px; max-width: 480px; }
+  #modes { gap: 2px 12px; max-width: 500px; }
   #modes-label { padding: 0 12px; font-size: 12px; }
   #modes .mode-card { padding: 3px 10px; border-width: 3px; border-radius: 14px; gap: 0 8px; }
   #modes b { font-size: 15px; }
@@ -409,7 +409,7 @@ kbd {
   .hud-stats .sub { display: none; }
 }
 
-/* とても小さい縦画面: 説明文を省いて、テルボの顔や名前の入力欄を見せる */
+/* とても小さい縦画面: 説明文を省いて、ファムロボくんの顔や名前の入力欄を見せる */
 @media (max-width: 360px) {
   #stage-description, #result-message, #final-bonus { display: none; }
   #title-screen > p { padding: 4px 14px; }

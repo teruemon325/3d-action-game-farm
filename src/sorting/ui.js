@@ -65,7 +65,7 @@ export class SortingUI {
     return true;
   }
 
-  /** held: 持っている作物の種類 / position: テルボの位置 / action: ボタンの文字 */
+  /** held: 持っている作物の種類 / position: ファムロボくんの位置 / action: ボタンの文字 */
   updateHud({ time, score, combo, held, position, action }) {
     this.#text('sorting-time', Math.ceil(time));
     $('sorting-hud').classList.toggle('hurry', time <= 10);

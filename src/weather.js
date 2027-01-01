@@ -3,7 +3,7 @@ import { addInstances, pick, rand } from './primitives.js';
 
 const BOX = { x: 44, y: 15, z: 46 }; // この範囲で粒を循環させる
 
-/** 雪や落ち葉。テルボの周りだけに降らせて、はみ出した粒は反対側へ戻す */
+/** 雪や落ち葉。ファムロボくんの周りだけに降らせて、はみ出した粒は反対側へ戻す */
 export class Weather {
   constructor() {
     this.object = new THREE.Group();
@@ -33,7 +33,7 @@ export class Weather {
     const { fall, drift } = this.weather;
     const { array } = this.mesh.instanceMatrix;
     const wrap = THREE.MathUtils.euclideanModulo;
-    const back = playerZ + 2; // カメラの目の前で大きく見えないよう、テルボの辺りから奥へ
+    const back = playerZ + 2; // カメラの目の前で大きく見えないよう、ファムロボくんの辺りから奥へ
     this.points.forEach((p, i) => {
       // 位置だけ行列へ直接書き込む(大きさと向きは生成時のまま)
       array[i * 16 + 12] = wrap(p.x + Math.sin(this.time + p.phase) * drift, BOX.x) - BOX.x / 2;

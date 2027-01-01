@@ -129,7 +129,7 @@ export class Game {
 
       let hit;
       if (item.attracted) {
-        // ドローンに引き寄せられてテルボへ飛んでくる
+        // ドローンに引き寄せられてファムロボくんへ飛んでくる
         const step = (this.speed + 16) * dt;
         const d = p.distanceTo(chest);
         hit = d < step + 0.6;

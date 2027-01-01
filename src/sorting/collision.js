@@ -1,4 +1,4 @@
-/** 円(テルボ)を箱の外へ押し出す。box: { x, z, halfX, halfZ } */
+/** 円(ファムロボくん)を箱の外へ押し出す。box: { x, z, halfX, halfZ } */
 function pushOut(p, radius, box) {
   const dx = p.x - box.x;
   const dz = p.z - box.z;

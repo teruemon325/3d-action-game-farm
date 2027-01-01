@@ -10,7 +10,7 @@ import { Walker } from './walker.js';
 import { SortingWorld } from './world.js';
 
 /**
- * スマート選果モードの窓口。ランモードとは別のシーン・カメラ・テルボを持ち、
+ * スマート選果モードの窓口。ランモードとは別のシーン・カメラ・ファムロボくんを持ち、
  * 共有するのは描画器 (renderer) と音 (audio) だけ。
  *   showTitle()  タイトル画面の背景として表示
  *   start()      60秒のプレイを開始(もう1回も同じ)

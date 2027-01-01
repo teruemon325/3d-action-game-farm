@@ -31,7 +31,7 @@ export function createDroneModel() {
   return group;
 }
 
-/** テルボの斜め上を飛ぶお供ドローン */
+/** ファムロボくんの斜め上を飛ぶお供ドローン */
 export class DroneBuddy {
   constructor() {
     this.object = createDroneModel();

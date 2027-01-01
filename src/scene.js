@@ -4,7 +4,7 @@ import { add, damp, lambert } from './primitives.js';
 const SHADOW_SIZE = 64;
 const SHADOW_MAP = 2048;
 
-/** 正面アップのとき、文字と重ならないようテルボを右へ寄せる量 */
+/** 正面アップのとき、文字と重ならないようファムロボくんを右へ寄せる量 */
 export function titleShift({ aspect }) {
   if (aspect <= 1.1) return 0;
   if (window.innerHeight > 480) return -1.5;
@@ -87,7 +87,7 @@ export function createStage(canvas) {
   function update(dt, mode, target) {
     const { x, z } = target;
     if (mode === 'front') {
-      // 横長画面では文字と重ならないようテルボを右側に寄せる
+      // 横長画面では文字と重ならないようファムロボくんを右側に寄せる
       const shift = titleShift(camera);
       wantPos.set(x + shift * 0.55, 1.9, z + 5.2);
       wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 2.1, z);

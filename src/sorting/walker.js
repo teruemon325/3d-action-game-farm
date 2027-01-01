@@ -6,7 +6,7 @@ import { resolveCollisions } from './collision.js';
 const { damp } = THREE.MathUtils;
 
 /**
- * 自由に歩くテルボ。3Dモデルはランモードの Player をそのまま借り、
+ * 自由に歩くファムロボくん。3Dモデルはランモードの Player をそのまま借り、
  * 動き(向き・手足・持ち上げ)だけをここで付ける。
  */
 export class Walker {
