@@ -67,6 +67,8 @@ const KEYS = {
   KeyD: () => move(1),
   ArrowRight: () => move(1),
   Space: () => game.jump(),
+  ArrowUp: () => game.jump(),
+  KeyW: () => game.jump(),
   Enter: () => { if (game.state === 'title') start(); },
   KeyM: toggleMute,
   KeyR: () => { if (game.state !== 'title') start(); },
@@ -75,9 +77,12 @@ window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+R などは妨げない
   const action = KEYS[e.code];
   if (!action) return;
+  const onControl = e.target.closest?.('button, input');
   if (e.code === 'Enter' && e.target.closest?.('button')) return; // ボタン自身の動作に任せる
-  // タイトルの矢印キーは、ラジオボタン標準の移動と二重にならないよう自前で処理する
-  if (game.state === 'playing' || e.code.startsWith('Arrow')) e.preventDefault();
+  // 矢印キーと Space で画面がスクロールしないようにする(押しっぱなしの間も)。
+  // プレイ中以外の Space だけは、選択中のボタンを押すキーとして残す
+  const scrolls = e.code.startsWith('Arrow') || (e.code === 'Space' && !onControl);
+  if (game.state === 'playing' || scrolls) e.preventDefault();
   if (!e.repeat) action();
 });
 
