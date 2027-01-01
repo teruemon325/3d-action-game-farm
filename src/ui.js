@@ -3,7 +3,7 @@ import { CONFIG, HARVEST } from './config.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor({ stages, onStart, onSelect, onNext, onTitle, onMute }) {
+  constructor({ stages, onStart, onSelect, onNext, onTitle, onMute, onMode }) {
     this.cache = {};
     for (const id of ['drone-box', 'drone-row']) $(id).hidden = !CONFIG.enableAutoDrone;
     const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle, mute: onMute };
@@ -11,6 +11,13 @@ export class UI {
       $(id).addEventListener('click', (e) => {
         e.currentTarget.blur(); // Space がボタンを再度押さないように
         action();
+      });
+    }
+
+    for (const mode of ['run', 'sorting']) {
+      $(`mode-${mode}`).addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        onMode(mode);
       });
     }
 
@@ -46,6 +53,12 @@ export class UI {
     $('featured-name').textContent = HARVEST[stage.featured].name;
     $('next').textContent = isLast ? '最初のステージへ' : '次のステージへ';
     $('next').title = next.name;
+  }
+
+  /** mode: 'run' | 'sorting' */
+  setMode(mode) {
+    document.body.dataset.mode = mode;
+    for (const m of ['run', 'sorting']) $(`mode-${m}`).setAttribute('aria-pressed', m === mode);
   }
 
   setMuted(muted) {

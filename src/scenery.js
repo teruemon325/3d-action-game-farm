@@ -95,7 +95,7 @@ function createPlantGeometry() {
 }
 
 /** 葉の茂った木。dots は実(秋)や花(春) */
-function buildLeafyTrees(group, trees, spots) {
+export function buildLeafyTrees(group, trees, spots) {
   const trunks = [];
   const crowns = [];
   const dots = [];

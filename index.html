@@ -6,7 +6,7 @@
     <link rel="icon" href="data:," />
     <title>テルボのわくわくハイテク農園ラン</title>
   </head>
-  <body data-screen="title">
+  <body data-screen="title" data-mode="run">
     <canvas id="game"></canvas>
 
     <div id="hud">
@@ -43,10 +43,14 @@
 
     <section id="title-screen">
       <h1><span>テルボの<b>わくわく</b></span><span>ハイテク農園ラン</span></h1>
-      <div id="stages" role="radiogroup" aria-label="ステージ選択"></div>
-      <p aria-live="polite"><b id="stage-title"></b><span id="stage-description"></span></p>
+      <div id="modes" role="group" aria-label="モード切替">
+        <button id="mode-run" type="button" aria-pressed="true">農園ラン</button>
+        <button id="mode-sorting" type="button" aria-pressed="false">スマート選果</button>
+      </div>
+      <div id="stages" class="mode-run" role="radiogroup" aria-label="ステージ選択"></div>
+      <p class="mode-run" aria-live="polite"><b id="stage-title"></b><span id="stage-description"></span></p>
       <button id="start" type="button">START</button>
-      <dl>
+      <dl class="mode-run">
         <div class="keys"><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
         <div class="keys"><dt><kbd>Space</kbd><kbd>↑</kbd><kbd>W</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
         <div><dt>スマホ</dt><dd>スワイプ / 下のボタン<span class="touch-only">(左右で移動、上でジャンプ)</span></dd></div>

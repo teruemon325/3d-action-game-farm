@@ -87,6 +87,7 @@ class Sequencer {
 export class GameAudio {
   constructor() {
     this.ctx = null;
+    this.sounds = { ...SE };
     this.buffers = new Map(); // url → 読み込み済みの音声
     this.combo = 0;
     this.lastPickup = -Infinity;
@@ -191,8 +192,14 @@ export class GameAudio {
     this.bgm = null;
   }
 
-  playSe(name) {
-    const sound = SE[name];
+  /** 効果音を追加する(形式は soundData.js の SE と同じ) */
+  addSounds(sounds) {
+    Object.assign(this.sounds, sounds);
+  }
+
+  /** options: 効果音の関数へ追加で渡す値 */
+  playSe(name, options) {
+    const sound = this.sounds[name];
     if (!this.ctx || !sound) return;
     const now = this.ctx.currentTime;
     let out = this.seOut;
@@ -207,7 +214,7 @@ export class GameAudio {
     }
 
     if (sound.url) this.#playFile(sound, out);
-    else sound(this.ctx, out, now + 0.005, { combo: this.combo, key: this.key });
+    else sound(this.ctx, out, now + 0.005, { combo: this.combo, key: this.key, ...options });
   }
 
   toggleMute() {

@@ -7,6 +7,7 @@ import { Effects } from './effects.js';
 import { Game } from './gameLogic.js';
 import { Player } from './player.js';
 import { createStage } from './scene.js';
+import { SortingMode } from './sorting/index.js';
 import { setupTouch } from './touch.js';
 import { UI } from './ui.js';
 import { Weather } from './weather.js';
@@ -21,17 +22,35 @@ view.scene.add(course.object, player.object, drone.object, effects.object, weath
 
 const audio = new GameAudio();
 let stageIndex = 0;
+let mode = 'run'; // 'run' = 農園ラン / 'sorting' = スマート選果
+let sorting = null; // 初めて選ばれたときに作る
 const ui = new UI({
   stages: STAGES,
-  onStart: start,
+  onStart: () => (mode === 'sorting' ? sorting.start() : start()),
   onSelect: selectStage,
   onNext: () => { selectStage(stageIndex + 1); start(); },
   onTitle: () => selectStage(stageIndex),
   onMute: toggleMute,
+  onMode: setMode,
 });
 const game = new Game({ player, course, drone, effects, ui, audio, stage: STAGES[0] });
 selectStage(0);
 ui.setMuted(audio.muted);
+
+/** タイトル画面でモードを切り替える */
+function setMode(next) {
+  if (next === mode) return;
+  mode = next;
+  ui.setMode(mode);
+  if (mode === 'sorting') {
+    sorting ??= new SortingMode({
+      renderer: view.renderer, audio, show: (screen) => ui.show(screen), onTitle: () => sorting.showTitle(),
+    });
+    sorting.showTitle();
+  } else {
+    selectStage(stageIndex);
+  }
+}
 
 function toggleMute() {
   ui.setMuted(audio.toggleMute());
@@ -75,6 +94,10 @@ const KEYS = {
 };
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+R などは妨げない
+  if (mode === 'sorting' && e.code !== 'KeyM') {
+    sorting.keydown(e);
+    return;
+  }
   const action = KEYS[e.code];
   if (!action) return;
   const onControl = e.target.closest?.('button, input');
@@ -98,12 +121,17 @@ let previous = performance.now();
 function loop(now) {
   const dt = Math.min(Math.max(now - previous, 0) / 1000, 0.05); // タブ復帰時などの飛びを防ぐ
   previous = now;
+  requestAnimationFrame(loop);
+  if (mode === 'sorting') {
+    sorting.update(dt);
+    sorting.render();
+    return;
+  }
   game.update(dt);
   weather.update(dt, player.position.z);
   view.update(dt, game.cameraMode, player.position);
   view.render();
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-if (import.meta.env.DEV) Object.assign(window, { __game: game, __audio: audio, __selectStage: selectStage }); // 開発時の動作確認用
+if (import.meta.env.DEV) Object.assign(window, { __game: game, __audio: audio, __selectStage: selectStage, __setMode: setMode, __sorting: () => sorting }); // 開発時の動作確認用

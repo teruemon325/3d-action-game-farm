@@ -1,0 +1,137 @@
+/* ---- タイトル: モード切り替え ---- */
+[data-mode='sorting'] .mode-run, [data-mode='run'] .mode-sorting { display: none !important; }
+#title-screen > p.mode-sorting b { display: block; color: var(--accent); }
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  background: var(--crop);
+}
+
+#modes { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(255 253 243 / 0.92); }
+#modes button { padding: 8px 20px; font-size: 16px; letter-spacing: 0; color: var(--ink); background: transparent; box-shadow: none; }
+#modes button:hover { background: #e6ead8; }
+#modes button[aria-pressed='true'] { color: #fff; background: var(--ink); }
+
+/* ---- プレイ中 ---- */
+#sorting-hud, #sorting-controls { display: none; }
+[data-screen='sorting'] #sorting-hud {
+  position: fixed;
+  inset: 16px 80px auto 16px; /* 右上はミュートボタンの場所 */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px 12px;
+  align-items: start;
+  pointer-events: none;
+}
+#sorting-hud > div {
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgb(255 253 243 / 0.92);
+  font-size: 15px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#sorting-hud strong { display: inline-block; font-size: 24px; }
+.sorting-score { justify-self: start; }
+.sorting-time { text-align: center; }
+#sorting-hud .sorting-time strong { min-width: 1.3em; font-size: 34px; line-height: 1; color: var(--accent); }
+#sorting-hud.hurry .sorting-time { color: #fff; background: var(--red); }
+#sorting-hud.hurry .sorting-time strong { color: #fff; }
+.sorting-combo { justify-self: end; }
+.sorting-combo strong { color: var(--red); }
+#sorting-hud .sorting-guide { grid-column: 1 / -1; justify-self: center; border-bottom: 5px solid var(--crop); }
+
+#sorting-toast {
+  position: fixed;
+  top: 142px;
+  left: 50%;
+  padding: 8px 22px;
+  border: 4px solid var(--crop);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 22px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-screen='sorting'],
+[data-screen='sorting'] :is(#game, #sorting-controls, #sorting-controls *) { touch-action: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  dl > div.touch-only { display: flex; }
+  [data-screen='sorting'] #sorting-controls {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  #sorting-stick, #sorting-action {
+    border: 3px solid rgb(255 255 255 / 0.8);
+    border-radius: 50%;
+    background: rgb(255 253 243 / 0.5);
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #sorting-stick { display: grid; place-items: center; width: 136px; height: 136px; }
+  #sorting-knob { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); pointer-events: none; }
+  #sorting-action {
+    width: 112px;
+    height: 112px;
+    padding: 0;
+    font-size: 24px;
+    letter-spacing: 0;
+    color: #fff;
+    background: rgb(224 53 47 / 0.88);
+    box-shadow: none;
+  }
+  #sorting-action:active { background: #ee4a43; transform: scale(0.94); }
+}
+
+/* ---- 結果 ---- */
+[data-screen='sorting-result'] #sorting-result { display: flex; }
+#sorting-result { gap: clamp(8px, 1.8vh, 18px); }
+#sorting-result h2 { -webkit-text-stroke-color: var(--accent); color: #ffe14d; }
+#sorting-result p { padding: 8px 18px; border-radius: 14px; background: rgb(255 253 243 / 0.92); }
+#sorting-best { font-size: 14px; }
+.sorting-detail { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.sorting-detail b { font-size: 20px; color: var(--red); }
+#sorting-result .hint { font-size: 14px; }
+#sorting-retry { padding: 12px 28px; font-size: 22px; }
+#sorting-title { padding: 12px 22px; font-size: 17px; letter-spacing: 0; color: var(--ink); background: var(--paper); box-shadow: 0 6px 0 #b9b49c; }
+#sorting-title:hover { background: #fff; }
+
+@media (max-width: 720px) {
+  [data-screen='sorting'] #sorting-hud { inset: 8px 66px auto 8px; gap: 8px; }
+  #sorting-hud > div { padding: 6px 10px; font-size: 12px; }
+  #sorting-hud strong { font-size: 19px; }
+  #sorting-hud .sorting-time strong { font-size: 26px; }
+  #sorting-hud .sorting-time span { display: none; }
+  #sorting-hud .sorting-guide { font-size: 15px; }
+  #sorting-toast { top: 118px; }
+}
+@media (max-width: 460px) {
+  #modes button { padding: 7px 18px; font-size: 14px; }
+}
+@media (max-height: 480px) {
+  /* 横持ち: 縦に積むと入りきらないので、右上のミュートの隣に置く */
+  #modes { position: absolute; top: 14px; right: 76px; }
+  #modes button { padding: 8px 12px; font-size: 13px; }
+  #title-screen > p.mode-sorting b { display: inline; margin-right: 0.8em; }
+  #sorting-toast { top: 104px; font-size: 18px; padding: 4px 18px; }
+  #sorting-result p { padding: 5px 14px; font-size: 14px; }
+}
+@media (max-width: 360px) and (min-height: 481px) {
+  /* とても小さい縦画面: 切替ボタンのぶんを詰めて、テルボの顔を見せる */
+  #title-screen { gap: 7px; padding-top: 14px; }
+  #modes { padding: 3px; }
+  #modes button { padding: 4px 16px; }
+}
