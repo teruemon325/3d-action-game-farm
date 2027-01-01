@@ -60,8 +60,8 @@ export class UI {
   setBests(records) {
     this.radios.forEach((radio) => {
       const best = records[radio.value];
-      radio.parentElement.querySelector('i').textContent = best ? `★${best.score.toLocaleString()}` : '★ －';
-      radio.parentElement.title = best ? `ベスト ${best.score.toLocaleString()}点` : 'ベスト記録はまだありません';
+      radio.parentElement.querySelector('i').textContent = best ? `${best.cleared ? '🏁' : '★'}${best.score.toLocaleString()}` : '★ －';
+      radio.parentElement.title = best ? `ベスト ${best.score.toLocaleString()}点${best.cleared ? '(ゴール済み)' : ''}` : 'ベスト記録はまだありません';
     });
     const { sorting } = records;
     $('sorting-title-best').hidden = !sorting;
@@ -152,7 +152,7 @@ export class UI {
       }),
     );
     this.show('result');
-    this.onResult({ stage, score, total });
+    this.onResult({ stage, score, total, cleared });
     // 操作ボタンの連打が、現れたばかりの結果画面のボタンに当たらないようにする
     $('result-screen').classList.add('guard');
     setTimeout(() => $('result-screen').classList.remove('guard'), 400);

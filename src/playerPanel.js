@@ -1,5 +1,5 @@
 import { NAME_MAX, STAGES } from './config.js';
-import { GUEST, cleanName } from './records.js';
+import { GUEST, cleanName, rankFor } from './records.js';
 
 const CATEGORIES = [...STAGES.map(({ id, season }) => [id, season]), ['sorting', '選果']];
 
@@ -117,8 +117,14 @@ export class PlayerPanel {
     const choose = el('button', 'choose');
     choose.setAttribute('aria-pressed', selected);
     const bests = CATEGORIES.filter(([id]) => player.records[id]).map(([id, label]) => `${label} ${player.records[id].score.toLocaleString()}`);
+    const titles = el('small', 'titles');
+    for (const key of ['spring', 'sorting']) { // 農園ランと選果の称号
+      const { icon, name } = rankFor(key, player.records);
+      titles.append(el('span', '', `${icon} ${name}`));
+    }
     choose.append(
       el('b', '', `${selected ? '✓ ' : ''}${player.id === GUEST ? 'ゲストで遊ぶ' : player.name}`),
+      titles,
       el('small', '', bests.join(' / ') || 'まだ記録がないよ'),
     );
     choose.addEventListener('click', () => {

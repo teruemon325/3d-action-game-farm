@@ -1,9 +1,11 @@
-import { NAME_MAX, RANKS } from './config.js';
+import { NAME_MAX, RANKS, STAGES } from './config.js';
 
 const STORAGE_KEY = 'terubo-players';
 const OLD_SORTING_KEY = 'terubo-sorting-best'; // プレイヤー機能ができる前の選果ベスト
 export const GUEST = 'guest';
 const GUEST_NAME = 'ゲスト';
+
+const RECORD_KEYS = [...STAGES.map((s) => s.id), 'sorting'];
 
 const toCount = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -14,16 +16,16 @@ export const cleanName = (name) => name.normalize('NFKC').replace(/\s+/g, ' ').t
 /** 壊れたデータや知らない項目を取り除く */
 function cleanRecords(raw) {
   const records = {};
-  for (const key of Object.keys(RANKS)) {
+  for (const key of RECORD_KEYS) {
     const score = toCount(raw?.[key]?.score);
-    if (score) records[key] = { score, count: toCount(raw[key].count) };
+    if (score) records[key] = { score, count: toCount(raw[key].count), cleared: raw[key].cleared === true };
   }
   return records;
 }
 
 /**
  * プレイヤーと、それぞれのベスト記録。localStorage に保存する。
- * 記録のキーは RANKS と同じ (spring / summer / autumn / winter / sorting)。
+ * 記録のキーは季節 (STAGES の id) と 'sorting'。cleared はその季節をゴールしたことがあるか。
  * 保存できない環境でも、ページを開いている間は動く。
  */
 export class PlayerStore {
@@ -92,10 +94,11 @@ export class PlayerStore {
   submit(key, result) {
     const player = this.current;
     const previous = player.records[key];
+    const rankBefore = rankFor(key, player.records).level;
     const isRecord = result.score > (previous?.score ?? 0);
     this.#merge(player, key, result);
     this.#save();
-    return { isRecord, previous };
+    return { isRecord, previous, rankUp: rankFor(key, player.records).level > rankBefore };
   }
 
   /** ゲストの今回の記録を登録プレイヤーへ移し、そのプレイヤーに切り替える */
@@ -111,9 +114,9 @@ export class PlayerStore {
     return this.everyone.filter((p) => p.records[key]).sort((a, b) => b.records[key].score - a.records[key].score);
   }
 
-  #merge(player, key, { score, count = 0 }) {
+  #merge(player, key, { score, count = 0, cleared = false }) {
     const old = player.records[key];
-    const best = { score: Math.max(score, old?.score ?? 0), count: Math.max(count, old?.count ?? 0) };
+    const best = { score: Math.max(score, old?.score ?? 0), count: Math.max(count, old?.count ?? 0), cleared: cleared || Boolean(old?.cleared) };
     if (best.score > 0) player.records[key] = best;
   }
 
@@ -145,16 +148,31 @@ export class PlayerStore {
   }
 }
 
-/** 得点からランクを求める。next は次のランク(最高ランクなら null) */
-export function rankFor(key, score) {
-  const { names, steps } = RANKS[key];
-  const level = steps.filter((step) => score >= step).length;
+/**
+ * 記録からランクを求める。key は記録のキー(季節ならどれでも農園ランのランク)。
+ * next: 次のランクに足りないもの / progress: 次のランクまでの進み具合 (0〜1)
+ */
+export function rankFor(key, records) {
+  const isSorting = key === 'sorting';
+  const { names, goals, steps } = isSorting ? RANKS.sorting : RANKS.run;
+  const score = records.sorting?.score ?? 0;
+  // その条件に足りない季節の一覧
+  const missing = (goal) => STAGES.filter(({ id }) => !records[id]?.cleared || records[id].score < goal[id]);
+
+  const conditions = isSorting ? steps : goals;
+  const found = conditions.findIndex((c) => (isSorting ? score < c : missing(c).length > 0));
+  const level = found < 0 ? conditions.length : found;
   const [icon, name] = names[level];
-  if (level === steps.length) return { level, icon, name, next: null, progress: 1 };
-  const from = steps[level - 1] ?? 0;
-  return {
-    level, icon, name,
-    next: { name: names[level + 1][1], points: steps[level] - score },
-    progress: (score - from) / (steps[level] - from),
-  };
+  if (found < 0) return { level, icon, name, progress: 1, next: '最高ランク達成! おめでとう!' };
+
+  const nextName = names[level + 1][1];
+  if (isSorting) {
+    const from = steps[level - 1] ?? 0;
+    return { level, icon, name, progress: (score - from) / (steps[level] - from), next: `あと ${(steps[level] - score).toLocaleString()}点で「${nextName}」!` };
+  }
+  const left = missing(goals[level]);
+  const need = level === 0
+    ? `${left.map((s) => s.season).join('・')}をゴールすると`
+    : `${left.map((s) => `${s.season}あと${(goals[level][s.id] - records[s.id].score).toLocaleString()}点`).join('、')}で`;
+  return { level, icon, name, progress: 1 - left.length / STAGES.length, next: `${need}「${nextName}」!` };
 }

@@ -3,7 +3,7 @@ import { cleanName, rankFor } from './records.js';
 
 const HTML = `
   <div class="new-record" hidden>🎉 NEW RECORD!</div>
-  <div class="rank"><span class="rank-icon" aria-hidden="true"></span><span><small>ランク</small><b class="rank-name"></b></span></div>
+  <div class="rank"><span class="rank-icon" aria-hidden="true"></span><span><small>ランク <em class="rank-up" hidden>⬆ ランクアップ!</em></small><b class="rank-name"></b></span></div>
   <div class="bar"><i></i></div>
   <div class="rank-next"></div>
   <div class="best-line"></div>
@@ -20,26 +20,28 @@ export class RecordPanel {
     Object.assign(this, { store, audio });
   }
 
-  /** key: 記録のキー / result: { score, count } / jingle: クリアなどの曲が鳴っている最中か(NEW RECORD の音を少し遅らせる) */
+  /** key: 記録のキー / result: { score, count, cleared } / jingle: クリアなどの曲が鳴っている最中か(NEW RECORD の音を少し遅らせる) */
   show(element, key, result, { jingle = false } = {}) {
     const { store } = this;
-    const { isRecord, previous } = store.submit(key, result);
+    const { isRecord, previous, rankUp } = store.submit(key, result);
     element.innerHTML = HTML;
     const $ = (selector) => element.querySelector(selector);
 
-    const rank = rankFor(key, result.score);
-    $('.rank-icon').textContent = rank.icon;
-    $('.rank-name').textContent = rank.name;
-    $('.bar i').style.width = `${rank.progress * 100}%`;
-    $('.rank-next').textContent = rank.next ? `あと ${rank.next.points.toLocaleString()}点で「${rank.next.name}」!` : '最高ランク達成! おめでとう!';
-    this.#updateBest(element, key);
+    this.#updatePlayer(element, key);
     $('.new-record').hidden = !isRecord;
-    if (isRecord) this.#celebrate(element, jingle ? 900 : 150);
+    $('.rank-up').hidden = !rankUp;
+    if (isRecord || rankUp) this.#celebrate(element, jingle ? 900 : 150);
     if (store.isGuest && result.score > 0) this.#setupGuestForm(element, key, result, previous);
   }
 
-  #updateBest(element, key) {
+  /** 今のプレイヤーのランクとベストを出す */
+  #updatePlayer(element, key) {
     const { name, records } = this.store.current;
+    const rank = rankFor(key, records);
+    element.querySelector('.rank-icon').textContent = rank.icon;
+    element.querySelector('.rank-name').textContent = rank.name;
+    element.querySelector('.bar i').style.width = `${rank.progress * 100}%`;
+    element.querySelector('.rank-next').textContent = rank.next;
     const best = records[key];
     element.querySelector('.best-line').textContent = best
       ? `${name}のベスト ${best.score.toLocaleString()}点${key === 'sorting' && best.count ? `・最多 ${best.count}個` : ''}`
@@ -65,7 +67,8 @@ export class RecordPanel {
     const save = (player) => {
       store.moveFromGuest(player, key, result, previous);
       form.hidden = true;
-      this.#updateBest(element, key);
+      $('.rank-up').hidden = true; // ゲストのランクの話なので消す
+      this.#updatePlayer(element, key);
       const done = document.createElement('div');
       done.className = 'saved';
       done.setAttribute('role', 'status');

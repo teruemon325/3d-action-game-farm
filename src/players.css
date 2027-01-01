@@ -81,6 +81,8 @@
 .player-list .choose[aria-pressed='true'] { border-color: #2f8a46; background: #e3f3df; }
 .player-list b { overflow-wrap: anywhere; font-size: 17px; }
 .player-list small { font-size: 12px; font-weight: 700; color: #55604f; }
+.player-list .titles { display: flex; flex-wrap: wrap; gap: 0 12px; color: #23793a; }
+.player-list .titles span { white-space: nowrap; }
 .player-list .remove { width: 50px; padding: 0; border-radius: 14px; font-size: 20px; color: #8a3b2f; background: #f1ead9; box-shadow: none; }
 .player-list .deleting { display: block; padding: 10px 14px; border: 3px solid var(--red); border-radius: 14px; background: #fff; font-size: 15px; overflow-wrap: anywhere; }
 .new-player { margin: 16px 0; padding: 12px 14px; border-radius: 14px; background: #eef3e2; }
@@ -126,6 +128,8 @@
 .rank small { display: block; font-size: 11px; line-height: 1.2; color: #55604f; }
 .rank b { font-size: 19px; line-height: 1.25; white-space: nowrap; }
 .record-panel .bar i { background: linear-gradient(90deg, #ffb02e, #ff7a3c); }
+/* ランクアップの札 */
+.rank-up { margin-left: 4px; padding: 0 8px; border-radius: 999px; font-style: normal; color: #fff; background: var(--red); }
 .rank-next { color: #b34700; }
 .best-line { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .new-record {

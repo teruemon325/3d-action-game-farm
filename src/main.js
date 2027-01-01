@@ -38,7 +38,7 @@ const ui = new UI({
   onTitle: () => selectStage(stageIndex),
   onMute: toggleMute,
   onMode: setMode,
-  onResult: ({ stage, score, total }) => recordPanel.show(document.getElementById('run-record'), stage.id, { score, count: total }, { jingle: true }),
+  onResult: ({ stage, score, total, cleared }) => recordPanel.show(document.getElementById('run-record'), stage.id, { score, count: total, cleared }, { jingle: true }),
 });
 store.onChange(() => ui.setBests(store.current.records));
 const playerPanel = new PlayerPanel(store);
