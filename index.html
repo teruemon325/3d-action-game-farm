@@ -33,16 +33,23 @@
       </svg>
     </button>
 
+    <div id="touch-controls">
+      <button id="touch-left" type="button" aria-label="左へ移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5" /></svg></button>
+      <button id="touch-jump" type="button" aria-label="ジャンプ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11L12 4.5l6.5 6.5" /></svg></button>
+      <button id="touch-right" type="button" aria-label="右へ移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" /></svg></button>
+    </div>
+
     <div id="toast" aria-hidden="true"></div>
 
     <section id="title-screen">
       <h1><span>テルボの<b>わくわく</b></span><span>ハイテク農園ラン</span></h1>
       <div id="stages" role="radiogroup" aria-label="ステージ選択"></div>
-      <p id="stage-description" aria-live="polite"></p>
+      <p aria-live="polite"><b id="stage-title"></b><span id="stage-description"></span></p>
       <button id="start" type="button">START</button>
       <dl>
-        <div><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
-        <div><dt><kbd>Space</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
+        <div class="keys"><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
+        <div class="keys"><dt><kbd>Space</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
+        <div><dt>スマホ</dt><dd>スワイプ / 下のボタン<span class="touch-only">(左右で移動、上でジャンプ)</span></dd></div>
         <div><dt class="drone-key">青いドローン</dt><dd>まわりのアイテムを自動で集める</dd></div>
         <div><dt class="rare-key" id="best-name"></dt><dd id="best-note"></dd></div>
       </dl>

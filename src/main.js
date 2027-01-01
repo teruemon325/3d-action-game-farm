@@ -7,6 +7,7 @@ import { Effects } from './effects.js';
 import { Game } from './gameLogic.js';
 import { Player } from './player.js';
 import { createStage } from './scene.js';
+import { setupTouch } from './touch.js';
 import { UI } from './ui.js';
 import { Weather } from './weather.js';
 
@@ -78,6 +79,14 @@ window.addEventListener('keydown', (e) => {
   // タイトルの矢印キーは、ラジオボタン標準の移動と二重にならないよう自前で処理する
   if (game.state === 'playing' || e.code.startsWith('Arrow')) e.preventDefault();
   if (!e.repeat) action();
+});
+
+setupTouch({
+  canvas: document.getElementById('game'),
+  isPlaying: () => document.body.dataset.screen === 'playing',
+  onLeft: () => game.moveLane(-1),
+  onRight: () => game.moveLane(1),
+  onJump: () => game.jump(),
 });
 
 let previous = performance.now();

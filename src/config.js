@@ -8,6 +8,8 @@ export const CONFIG = {
   gravity: 26,
   jumpBuffer: 0.12, // 着地直前のジャンプ入力を受け付ける秒数
 
+  swipeThreshold: 30, // 指がこの距離 (px) 動いたらスワイプとみなす
+
   clearBonus: 1000,
 
   droneDuration: 6, // ドローンモードの秒数

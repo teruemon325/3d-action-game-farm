@@ -33,6 +33,7 @@ export class UI {
   setStage(stage, next, isLast) {
     this.radios.forEach((radio) => { radio.checked = radio.value === stage.id; });
     document.body.style.setProperty('--accent', stage.accent);
+    $('stage-title').textContent = stage.name;
     $('stage-description').textContent = stage.description;
     // レア枠がないステージでは、いちばん得点の高いアイテムを紹介する
     const best = stage.rare?.kind ?? Object.keys(stage.items).reduce((a, b) => (HARVEST[b].score > HARVEST[a].score ? b : a));
@@ -123,5 +124,8 @@ export class UI {
       }),
     );
     this.show('result');
+    // 操作ボタンの連打が、現れたばかりの結果画面のボタンに当たらないようにする
+    $('result-screen').classList.add('guard');
+    setTimeout(() => $('result-screen').classList.remove('guard'), 400);
   }
 }

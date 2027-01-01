@@ -81,9 +81,9 @@ export function createStage(canvas) {
     const { x, z } = target;
     if (mode === 'front') {
       // 横長画面では文字と重ならないようテルボを右側に寄せる
-      const shift = camera.aspect > 1.1 ? -1.5 : 0;
+      const shift = camera.aspect > 2 ? -2.8 : camera.aspect > 1.1 ? -1.5 : 0; // 2超はスマホの横持ち
       wantPos.set(x + shift * 0.55, 1.9, z + 5.2);
-      wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 0.9, z);
+      wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 1.25, z);
     } else {
       wantPos.set(x * 0.65, 4.3, z + 7);
       wantLook.set(x * 0.75, 1.3, z - 6);
