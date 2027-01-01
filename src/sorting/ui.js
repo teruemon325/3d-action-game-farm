@@ -3,7 +3,6 @@ import { HARVEST } from '../config.js';
 import { SORTING, binFor } from './config.js';
 
 const $ = (id) => document.getElementById(id);
-const BEST_KEY = 'terubo-sorting-best';
 
 const PLAY_HTML = `
   <div id="sorting-hud">
@@ -20,7 +19,10 @@ const PLAY_HTML = `
   <section id="sorting-result">
     <p>スマート選果</p>
     <h2>しゅうりょう!</h2>
-    <div class="final">最終スコア<strong id="sorting-final">0</strong><span id="sorting-best"></span></div>
+    <div class="result-main">
+      <div class="final">最終スコア<strong id="sorting-final">0</strong></div>
+      <div class="record-panel" id="sorting-record"></div>
+    </div>
     <p class="sorting-detail"><span>正解 <b id="sorting-correct"></b> 個</span><span>まちがい <b id="sorting-wrong"></b> 回</span><span>最大コンボ <b id="sorting-max"></b></span></p>
     <div class="actions">
       <button id="sorting-retry" type="button">もう1回</button>
@@ -100,13 +102,7 @@ export class SortingUI {
   }
 
   showResult({ score, correct, wrong, maxCombo }) {
-    let best = 0;
-    try {
-      best = Number(localStorage.getItem(BEST_KEY)) || 0;
-      if (score > best) localStorage.setItem(BEST_KEY, score);
-    } catch { /* 保存できない環境では、ベストスコアなしで続ける */ }
     $('sorting-final').textContent = score.toLocaleString();
-    $('sorting-best').textContent = score > best ? 'ベスト更新!' : `ベスト ${best.toLocaleString()}`;
     $('sorting-correct').textContent = correct;
     $('sorting-wrong').textContent = wrong;
     $('sorting-max').textContent = maxCombo;

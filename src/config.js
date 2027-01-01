@@ -207,3 +207,21 @@ export const STAGES = [
     },
   },
 ];
+
+/**
+ * 結果画面のランク(称号)。
+ * names: [絵文字, 称号] を下から順に
+ * steps: 2番目以降のランクになる得点。names より1つ少なくする
+ * キーは STAGES の id と、スマート選果の 'sorting'
+ */
+const RUN_RANKS = [['🌱', '見習いファーマー'], ['🧑‍🌾', '一人前ファーマー'], ['🚜', 'ベテラン農園長'], ['🏅', '収穫マスター'], ['👑', 'ハイテク農園レジェンド']];
+export const RANKS = {
+  spring: { names: RUN_RANKS, steps: [3000, 7000, 11500, 16000] },
+  summer: { names: RUN_RANKS, steps: [3000, 7500, 12000, 16500] },
+  autumn: { names: RUN_RANKS, steps: [4000, 10000, 16000, 22000] },
+  winter: { names: RUN_RANKS, steps: [5000, 12000, 18000, 25000] },
+  sorting: { names: RUN_RANKS.map((r, i) => (i === 3 ? ['🏅', '選果名人'] : r)), steps: [2500, 5500, 9000, 13000] },
+};
+
+/** プレイヤー名の最大文字数 */
+export const NAME_MAX = 12;

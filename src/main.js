@@ -1,4 +1,5 @@
 import './style.css';
+import './players.css';
 import { GameAudio } from './audio.js';
 import { STAGES } from './config.js';
 import { Course } from './course.js';
@@ -6,6 +7,9 @@ import { DroneBuddy } from './drone.js';
 import { Effects } from './effects.js';
 import { Game } from './gameLogic.js';
 import { Player } from './player.js';
+import { PlayerPanel } from './playerPanel.js';
+import { RecordPanel } from './recordPanel.js';
+import { PlayerStore } from './records.js';
 import { createStage } from './scene.js';
 import { SortingMode } from './sorting/index.js';
 import { setupTouch } from './touch.js';
@@ -21,6 +25,8 @@ const weather = new Weather();
 view.scene.add(course.object, player.object, drone.object, effects.object, weather.object);
 
 const audio = new GameAudio();
+const store = new PlayerStore();
+const recordPanel = new RecordPanel({ store, audio });
 let stageIndex = 0;
 let mode = 'run'; // 'run' = 農園ラン / 'sorting' = スマート選果
 let sorting = null; // 初めて選ばれたときに作る
@@ -32,7 +38,10 @@ const ui = new UI({
   onTitle: () => selectStage(stageIndex),
   onMute: toggleMute,
   onMode: setMode,
+  onResult: ({ stage, score, total }) => recordPanel.show(document.getElementById('run-record'), stage.id, { score, count: total }, { jingle: true }),
 });
+store.onChange(() => ui.setBests(store.current.records));
+const playerPanel = new PlayerPanel(store);
 const game = new Game({ player, course, drone, effects, ui, audio, stage: STAGES[0] });
 selectStage(0);
 ui.setMuted(audio.muted);
@@ -45,6 +54,7 @@ function setMode(next) {
   if (mode === 'sorting') {
     sorting ??= new SortingMode({
       renderer: view.renderer, audio, show: (screen) => ui.show(screen), onTitle: () => sorting.showTitle(),
+      onResult: ({ score, correct }) => recordPanel.show(document.getElementById('sorting-record'), 'sorting', { score, count: correct }),
     });
     sorting.showTitle();
   } else {
@@ -94,6 +104,7 @@ const KEYS = {
 };
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+R などは妨げない
+  if (playerPanel.dialog.open || e.target.closest?.('input[type="text"]')) return; // 名前の入力中
   if (mode === 'sorting' && e.code !== 'KeyM') {
     sorting.keydown(e);
     return;
@@ -134,4 +145,4 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-if (import.meta.env.DEV) Object.assign(window, { __game: game, __audio: audio, __selectStage: selectStage, __setMode: setMode, __sorting: () => sorting }); // 開発時の動作確認用
+if (import.meta.env.DEV) Object.assign(window, { __game: game, __audio: audio, __selectStage: selectStage, __setMode: setMode, __sorting: () => sorting, __store: store }); // 開発時の動作確認用

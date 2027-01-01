@@ -3,8 +3,9 @@ import { CONFIG, HARVEST } from './config.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor({ stages, onStart, onSelect, onNext, onTitle, onMute, onMode }) {
+  constructor({ stages, onStart, onSelect, onNext, onTitle, onMute, onMode, onResult }) {
     this.cache = {};
+    this.onResult = onResult;
     for (const id of ['drone-box', 'drone-row']) $(id).hidden = !CONFIG.enableAutoDrone;
     const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle, mute: onMute };
     for (const [id, action] of Object.entries(actions)) {
@@ -25,7 +26,7 @@ export class UI {
     this.radios = stages.map(({ id, name, season, level, accent }, i) => {
       const label = document.createElement('label');
       label.style.setProperty('--accent', accent);
-      label.innerHTML = '<input type="radio" name="stage"><b></b><span></span><em></em>';
+      label.innerHTML = '<input type="radio" name="stage"><b></b><span></span><em></em><i></i>';
       const radio = label.querySelector('input');
       radio.value = id;
       label.querySelector('b').textContent = season;
@@ -53,6 +54,18 @@ export class UI {
     $('featured-name').textContent = HARVEST[stage.featured].name;
     $('next').textContent = isLast ? '最初のステージへ' : '次のステージへ';
     $('next').title = next.name;
+  }
+
+  /** ステージとモードのカードに、今のプレイヤーのベストを出す */
+  setBests(records) {
+    this.radios.forEach((radio) => {
+      const best = records[radio.value];
+      radio.parentElement.querySelector('i').textContent = best ? `★${best.score.toLocaleString()}` : '★ －';
+      radio.parentElement.title = best ? `ベスト ${best.score.toLocaleString()}点` : 'ベスト記録はまだありません';
+    });
+    const { sorting } = records;
+    $('sorting-title-best').hidden = !sorting;
+    if (sorting) $('sorting-title-best').textContent = `★${sorting.score.toLocaleString()}点${sorting.count ? `・${sorting.count}個` : ''}`;
   }
 
   /** mode: 'run' | 'sorting' */
@@ -139,6 +152,7 @@ export class UI {
       }),
     );
     this.show('result');
+    this.onResult({ stage, score, total });
     // 操作ボタンの連打が、現れたばかりの結果画面のボタンに当たらないようにする
     $('result-screen').classList.add('guard');
     setTimeout(() => $('result-screen').classList.remove('guard'), 400);

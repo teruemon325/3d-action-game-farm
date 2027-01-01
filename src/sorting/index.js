@@ -17,7 +17,7 @@ import { SortingWorld } from './world.js';
  *   update(dt) / render() / keydown(event)
  */
 export class SortingMode {
-  constructor({ renderer, audio, show, onTitle }) {
+  constructor({ renderer, audio, show, onTitle, onResult }) {
     Object.assign(this, { renderer, audio, show });
     audio.addSounds(SORTING_SE);
 
@@ -36,6 +36,7 @@ export class SortingMode {
         this.input.reset();
         this.ui.showResult(result);
         show('sorting-result');
+        onResult(result);
       },
     });
     this.input = new SortingInput({

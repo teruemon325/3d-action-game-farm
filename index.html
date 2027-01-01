@@ -45,15 +45,16 @@
       <h1><span>テルボの<b>わくわく</b></span><span>ハイテク農園</span></h1>
       <div id="modes" role="group" aria-labelledby="modes-label">
         <div id="modes-label">▼ モードをえらぶ</div>
-        <button id="mode-run" type="button" aria-pressed="true">
+        <button id="player-button" type="button" aria-haspopup="dialog"></button>
+        <button id="mode-run" class="mode-card" type="button" aria-pressed="true">
           <span class="mode-icon" aria-hidden="true">🏃</span>
           <b>農園ラン</b>
           <span class="mode-note"><span>走って収穫！</span><span>春夏秋冬の4ステージ</span></span>
         </button>
-        <button id="mode-sorting" type="button" aria-pressed="false">
+        <button id="mode-sorting" class="mode-card" type="button" aria-pressed="false">
           <span class="mode-icon" aria-hidden="true">📦</span>
           <b>スマート選果</b>
-          <span class="mode-note"><span>箱庭を歩いて分別！</span><span>60秒チャレンジ</span></span>
+          <span class="mode-note"><span>箱庭を歩いて分別！</span><span>60秒チャレンジ</span><span class="mode-best" id="sorting-title-best" hidden></span></span>
         </button>
       </div>
       <div id="stages" class="mode-run" role="radiogroup" aria-label="ステージ選択"></div>
@@ -72,7 +73,10 @@
       <p id="result-stage"></p>
       <h2 id="result-title"></h2>
       <p id="result-message"></p>
-      <div class="final">最終スコア<strong id="final-score">0</strong><span id="final-bonus"></span></div>
+      <div class="result-main">
+        <div class="final">最終スコア<strong id="final-score">0</strong><span id="final-bonus"></span></div>
+        <div class="record-panel" id="run-record"></div>
+      </div>
       <div class="harvest">
         <div><span id="result-count-label"></span> 合計 <strong id="final-total">0</strong> 個</div>
         <ul id="harvest-list"></ul>

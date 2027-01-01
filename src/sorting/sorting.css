@@ -108,7 +108,6 @@
 #sorting-result { gap: clamp(8px, 1.8vh, 18px); }
 #sorting-result h2 { -webkit-text-stroke-color: var(--accent); color: #ffe14d; }
 #sorting-result p { padding: 8px 18px; border-radius: 14px; background: rgb(255 253 243 / 0.92); }
-#sorting-best { font-size: 14px; }
 .sorting-detail { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .sorting-detail b { font-size: 20px; color: var(--red); }
 #sorting-result .hint { font-size: 14px; }

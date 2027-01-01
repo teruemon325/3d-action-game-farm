@@ -127,7 +127,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); -webkit-text-stroke-color: var(--soil); 
 }
 
 /* ---- モード選択: 大きな2枚のカード ---- */
-#modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; width: 100%; max-width: 540px; margin-bottom: 7px; }
+#modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; width: 100%; max-width: 540px; margin-bottom: 7px; }
 #modes-label {
   grid-column: 1 / -1;
   justify-self: start;
@@ -139,7 +139,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); -webkit-text-stroke-color: var(--soil); 
 }
 #mode-run { --mode: #2f8a46; }
 #mode-sorting { --mode: #0f7f86; }
-#modes button {
+#modes .mode-card {
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
@@ -154,13 +154,13 @@ h2 { font-size: clamp(34px, 5vw, 64px); -webkit-text-stroke-color: var(--soil); 
   background: var(--paper);
   box-shadow: 0 6px 0 color-mix(in srgb, var(--mode) 65%, #000);
 }
-#modes button:hover { background: #e9f4dd; }
+#modes .mode-card:hover { background: #e9f4dd; }
 #modes b { font-size: 21px; color: var(--mode); white-space: nowrap; }
 .mode-icon { grid-row: span 2; font-size: 36px; line-height: 1; }
 .mode-note { font-size: 13px; line-height: 1.35; }
 .mode-note span { display: inline-block; }
 /* 右上の札: 選べること・選んでいることを文字でも示す */
-#modes button::after {
+#modes .mode-card::after {
   content: 'えらぶ';
   position: absolute;
   top: -13px;
@@ -172,14 +172,14 @@ h2 { font-size: clamp(34px, 5vw, 64px); -webkit-text-stroke-color: var(--soil); 
   color: var(--mode);
   background: var(--paper);
 }
-#modes button[aria-pressed='true'] {
+#modes .mode-card[aria-pressed='true'] {
   color: #fff;
   background: var(--mode);
   border-color: #ffe14d;
   box-shadow: 0 0 0 4px var(--mode), 0 9px 0 color-mix(in srgb, var(--mode) 65%, #000) !important;
 }
-#modes button[aria-pressed='true'] b { color: #fff; }
-#modes button[aria-pressed='true']::after { content: '✓ 選択中'; color: var(--ink); background: #ffe14d; border-color: #fff; }
+#modes .mode-card[aria-pressed='true'] b { color: #fff; }
+#modes .mode-card[aria-pressed='true']::after { content: '✓ 選択中'; color: var(--ink); background: #ffe14d; border-color: #fff; }
 
 /* ---- ステージ選択 ---- */
 #stages { display: flex; flex-wrap: wrap; gap: 10px; max-width: 540px; }
@@ -320,11 +320,11 @@ kbd {
   #title-screen { gap: 10px; padding-block: 14px; }
   #modes { gap: 8px 12px; }
   #modes-label { font-size: 13px; }
-  #modes button { gap: 2px 6px; padding: 7px 8px; border-width: 3px; border-radius: 16px; }
+  #modes .mode-card { gap: 2px 6px; padding: 7px 8px; border-width: 3px; border-radius: 16px; }
   #modes b { font-size: min(17px, 4.6vw); }
   .mode-icon { grid-row: auto; font-size: 22px; }
   .mode-note { grid-column: 1 / -1; font-size: min(12px, 3.4vw); text-align: center; }
-  #modes button::after { right: 8px; padding: 0 8px; font-size: 11px; }
+  #modes .mode-card::after { right: 8px; padding: 0 8px; font-size: 11px; }
   #start { padding: 12px 30px; font-size: 21px; }
   dl { gap: 5px; padding: 8px 14px; font-size: 13px; }
   dl div { flex-wrap: nowrap; }
@@ -388,11 +388,11 @@ kbd {
   h1 span, h1 span:first-child { display: inline; font-size: 1em; }
   #modes { gap: 2px 12px; max-width: 480px; }
   #modes-label { padding: 0 12px; font-size: 12px; }
-  #modes button { padding: 3px 10px; border-width: 3px; border-radius: 14px; gap: 0 8px; }
+  #modes .mode-card { padding: 3px 10px; border-width: 3px; border-radius: 14px; gap: 0 8px; }
   #modes b { font-size: 15px; }
   .mode-icon { font-size: 24px; }
   .mode-note { font-size: 11px; white-space: nowrap; }
-  #modes button::after { top: -9px; padding: 0 8px; font-size: 10px; }
+  #modes .mode-card::after { top: -9px; padding: 0 8px; font-size: 10px; }
   section { gap: 10px; padding-block: 12px; }
   h1 { font-size: 30px; }
   h2 { font-size: 32px; }
@@ -409,8 +409,11 @@ kbd {
   .hud-stats .sub { display: none; }
 }
 
-/* とても小さい縦画面: 説明文を1行に収めて、テルボの顔を見せる */
+/* とても小さい縦画面: 説明文を省いて、テルボの顔や名前の入力欄を見せる */
 @media (max-width: 360px) {
-  #title-screen > p { padding: 5px 8px; }
-  #stage-description { font-size: 11px; }
+  #stage-description, #result-message, #final-bonus { display: none; }
+  #title-screen > p { padding: 4px 14px; }
+  #modes .mode-card { gap: 2px 4px; padding-inline: 5px; }
+  #modes b { font-size: 14px; }
+  #result-screen { padding-top: 14px; }
 }

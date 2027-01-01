@@ -203,6 +203,11 @@ export const SE = {
     phrase(ctx, out, at, 'pico', 0.32, [[k + 12, 0, 0.08], [k + 12, 0.1, 0.08], [k + 16, 0.2, 0.08], [k + 19, 0.3, 0.45], [k + 16, 0.3, 0.45]]);
     phrase(ctx, out, at, 'musicBox', 0.16, [24, 28, 31, 36, 31, 36, 40, 43].map((n, i) => [k + n, 0.34 + i * 0.07, 0.2]));
   },
+  // NEW RECORD: タタタ ターン♪ + きらめき
+  record(ctx, out, at) {
+    phrase(ctx, out, at, 'pico', 0.3, [[72, 0, 0.08], [76, 0.1, 0.08], [79, 0.2, 0.08], [84, 0.3, 0.55], [79, 0.3, 0.55], [76, 0.3, 0.55]]);
+    phrase(ctx, out, at, 'musicBox', 0.16, [84, 88, 91, 96, 91, 96, 100, 103].map((n, i) => [n, 0.36 + i * 0.07, 0.25]));
+  },
   // ドローン出動: プルルッ↑
   drone(ctx, out, at) {
     for (let i = 0; i < 4; i++) tone(ctx, out, { type: 'triangle', freq: 520 * 1.22 ** i, to: 620 * 1.22 ** i, at: at + i * 0.065, dur: 0.1, vol: 0.32 });
