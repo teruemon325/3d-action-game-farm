@@ -15,6 +15,8 @@ export function createScenery(stage) {
   const endZ = -(stage.goalDistance + 190);
   buildRoad(group, stage.theme, endZ);
   buildFields(group, stage.theme, endZ);
+  if (stage.theme.farTrees) buildFarTrees(group, stage.theme.farTrees, endZ);
+  if (stage.theme.flowers) buildFlowers(group, stage.theme.flowers, endZ);
   buildGoal(group, stage);
   return group;
 }
@@ -114,6 +116,54 @@ function buildLeafyTrees(group, trees, spots) {
   addInstances(group, new THREE.CylinderGeometry(0.2, 0.32, 1.9, 8), lambert('#7a4a26'), trunks);
   addInstances(group, new THREE.IcosahedronGeometry(1, 2), WHITE, crowns);
   addInstances(group, new THREE.SphereGeometry(0.17, 8, 6), lambert(trees.dots, { emissive: trees.dots, emissiveIntensity: 0.35 }), dots, false);
+}
+
+/** 畑の向こうに続く並木 */
+function buildFarTrees(group, trees, endZ) {
+  const spots = [];
+  for (const side of [-1, 1]) {
+    for (let z = START_Z; z > endZ; z -= 6.5) {
+      spots.push({ x: side * rand(24, 28), z: z + rand(-1, 1), s: rand(1.15, 1.5) });
+    }
+  }
+  (trees.type === 'bare' ? buildBareTrees : buildLeafyTrees)(group, trees, spots);
+}
+
+/** 花のモデル。茎葉・花びら・花芯を色ごとに1つの形へまとめる */
+const FLOWERS = {
+  nanohana() {
+    const stems = [];
+    const petals = [];
+    [[0, 0, 0.62], [0.17, 0.1, 0.5], [-0.16, 0.08, 0.54], [0.04, -0.17, 0.46]].forEach(([x, z, h]) => {
+      stems.push(new THREE.CylinderGeometry(0.02, 0.035, h, 4).translate(x, h / 2, z));
+      petals.push(new THREE.IcosahedronGeometry(0.105, 0).scale(1, 1.15, 1).translate(x, h + 0.04, z));
+    });
+    return [[stems, '#5aa83a'], [petals, '#ffdc1f']];
+  },
+  sunflower() {
+    const tilt = (geo) => geo.rotateX(-0.25).translate(0, 1.42, 0.06); // 少し上を向いてカメラ側へ咲く
+    const stems = [new THREE.CylinderGeometry(0.035, 0.05, 1.4, 6).translate(0, 0.7, 0)];
+    for (const side of [1, -1]) {
+      stems.push(new THREE.SphereGeometry(0.2, 8, 5).scale(1, 0.18, 0.55).rotateZ(side * 0.45).translate(side * 0.2, 0.62 + side * 0.1, 0));
+    }
+    const petals = Array.from({ length: 12 }, (_, i) => tilt(
+      new THREE.ConeGeometry(0.085, 0.26, 4).scale(1, 1, 0.35).translate(0, 0.3, 0).rotateZ((i / 12) * Math.PI * 2),
+    ));
+    const center = [tilt(new THREE.SphereGeometry(0.2, 12, 8).scale(1, 1, 0.4))];
+    return [[stems, '#3f9a34'], [petals, '#ffc814'], [center, '#6b3f1c']];
+  },
+};
+
+function buildFlowers(group, { type, lines, step }, endZ) {
+  const spots = [];
+  for (const side of [-1, 1]) for (const x of lines) {
+    for (let z = START_Z; z > endZ; z -= step) {
+      spots.push({ x: side * (x + rand(-0.15, 0.15)), y: -0.1, z: z + rand(-0.3, 0.3) * step, sx: rand(0.85, 1.15), ry: rand(-0.35, 0.35) });
+    }
+  }
+  for (const [parts, color] of FLOWERS[type]()) {
+    addInstances(group, mergeGeometries(parts), lambert(color, { emissive: color, emissiveIntensity: 0.15 }), spots, false);
+  }
 }
 
 /** 葉の落ちた木 + 枝に積もった雪 */

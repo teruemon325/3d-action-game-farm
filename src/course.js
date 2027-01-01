@@ -40,7 +40,7 @@ export class Course {
     const last = goalDistance - 28;
     const droneAt = course.drones.map((t) => t * goalDistance);
     // レア枠はコースを等分した区間に1個ずつ散らす
-    const rareCount = randInt(...rare.count);
+    const rareCount = rare ? randInt(...rare.count) : 0;
     const rareAt = Array.from({ length: rareCount }, (_, i) => (0.1 + ((i + rand(0.1, 0.8)) / rareCount) * 0.8) * goalDistance);
 
     let d = 34;
@@ -78,7 +78,9 @@ export class Course {
         const lane = Math.random() < 0.6 ? safe : randInt(0, 2);
         const kind = pickWeighted(items);
         const center = Math.random() < course.mixChance ? pickWeighted(items) : kind;
-        for (let i = -1; i <= 1; i++) this.#addPickup(i === 0 ? center : kind, lane, mid + i * 2, 1);
+        const half = (course.lineCount - 1) / 2;
+        const step = half > 1 ? 1.6 : 2; // 長い並びは詰めて、障害物との距離を保つ
+        for (let i = -half; i <= half; i++) this.#addPickup(i === 0 ? center : kind, lane, mid + i * step, 1);
       }
       d += gap;
     }

@@ -34,8 +34,10 @@ export class UI {
     this.radios.forEach((radio) => { radio.checked = radio.value === stage.id; });
     document.body.style.setProperty('--accent', stage.accent);
     $('stage-description').textContent = stage.description;
-    $('stage-rare').textContent = HARVEST[stage.rare.kind].name;
-    $('stage-rare-score').textContent = HARVEST[stage.rare.kind].score;
+    // レア枠がないステージでは、いちばん得点の高いアイテムを紹介する
+    const best = stage.rare?.kind ?? Object.keys(stage.items).reduce((a, b) => (HARVEST[b].score > HARVEST[a].score ? b : a));
+    $('best-name').textContent = HARVEST[best].name;
+    $('best-note').textContent = `${stage.rare ? '金の輪が目印のレア枠' : 'このステージの高得点'}(+${HARVEST[best].score}点)`;
     $('stage-name').textContent = stage.name;
     $('count-label').textContent = stage.countLabel;
     $('result-count-label').textContent = stage.countLabel;

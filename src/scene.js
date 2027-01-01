@@ -171,11 +171,21 @@ function createBackdrop({ sky: skyTheme, mountain }) {
   // 雲
   const cloudMat = new THREE.MeshBasicMaterial({ color: skyTheme.cloud, fog: false });
   const puff = new THREE.SphereGeometry(1, 12, 8);
-  [[-230, 165, 20], [-90, 205, 15], [110, 180, 19], [270, 150, 23]].forEach(([x, y, s]) => {
-    [[-1.3, -0.1, 0.75], [0, 0.15, 1.1], [1.25, -0.05, 0.85], [2.2, -0.2, 0.5]].forEach(([dx, dy, r]) => {
-      add(group, puff, cloudMat, x + dx * s, y + dy * s, -520, false).scale.set(r * s, r * s * 0.6, r * s * 0.6);
-    });
-  });
+  const puffAt = (x, y, rx, ry) => add(group, puff, cloudMat, x, y, -520, false).scale.set(rx, ry, ry);
+  if (skyTheme.cloudType === 'towering') {
+    // 入道雲: もくもくと縦に積み上げる
+    for (const [x, y, s] of [[-300, 30, 1.15], [265, 35, 1.3], [-120, 62, 0.6]]) {
+      [[-48, 8, 34], [0, 6, 42], [50, 8, 32], [-26, 42, 34], [24, 46, 36], [-6, 78, 32], [24, 88, 22], [-28, 74, 20], [4, 108, 20]].forEach(
+        ([dx, dy, r]) => puffAt(x + dx * s, y + dy * s, r * s * 1.1, r * s),
+      );
+    }
+  } else {
+    for (const [x, y, s] of [[-230, 165, 20], [-90, 205, 15], [110, 180, 19], [270, 150, 23]]) {
+      [[-1.3, -0.1, 0.75], [0, 0.15, 1.1], [1.25, -0.05, 0.85], [2.2, -0.2, 0.5]].forEach(
+        ([dx, dy, r]) => puffAt(x + dx * s, y + dy * s, r * s, r * s * 0.6),
+      );
+    }
+  }
   return group;
 }
 
