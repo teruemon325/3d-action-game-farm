@@ -109,7 +109,7 @@ export const CROPS = {
     for (const a of [-0.45, 0, 0.45]) add(g, G.carrotLeaf, M.leaf, a * -0.35, 0.58, 0).rotation.z = -a;
   },
 
-  // 二子さといも: 横じまのある丸いいも
+  // さといも: 横じまのある丸いいも
   satoimo(g) {
     add(g, G.satoimo, M.satoimo).scale.set(0.94, 1.12, 0.94);
     for (const y of [-0.24, -0.06, 0.13, 0.29]) {

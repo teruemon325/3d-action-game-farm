@@ -49,7 +49,7 @@ export class Effects {
     this.mesh.instanceColor.needsUpdate = true;
   }
 
-  /** 二子さといも用の豪華な演出: 大量の金の粒 + 二重の輪 */
+  /** さといも用の豪華な演出: 大量の金の粒 + 二重の輪 */
   jackpot(position, colors, carry) {
     this.burst(position, colors, 70, 6.5, carry);
     this.ringTime = 0;

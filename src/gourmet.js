@@ -86,7 +86,7 @@ export const DISHES = {
     ]);
   },
 
-  // 芋の子汁: 朱塗りのお椀に、二子さといも・ねぎ・にんじん
+  // 芋の子汁: 朱塗りのお椀に、さといも・ねぎ・にんじん
   imonoko(g) {
     add(g, G.bowl, M.lacquer);
     add(g, G.bowlFoot, M.lacquerDark, 0, -0.34, 0);

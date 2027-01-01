@@ -40,7 +40,7 @@ export const HARVEST = {
   sweetPotato: { name: 'さつまいも', score: 180, color: '#c42a6e' },
   eggplant: { name: 'なす', score: 200, color: '#6a2bb8' },
   cabbage: { name: 'キャベツ', score: 250, color: '#7cc94e' },
-  satoimo: { name: '二子さといも', score: 500, color: '#b87a48', rare: true },
+  satoimo: { name: 'さといも', score: 500, color: '#b87a48', rare: true },
 
   bakedApple: { name: '焼きりんご', score: 200, color: '#b8431f', hot: true },
   bakedSweetPotato: { name: '焼き芋', score: 250, color: '#f5b52a', hot: true },
@@ -149,7 +149,7 @@ export const STAGES = [
     season: '秋',
     level: 'ややむずかしい',
     accent: '#d2561c',
-    description: 'りんごが大豊作。お宝の二子さといもを探そう!',
+    description: 'りんごが大豊作。お宝のさといもを探そう!',
     clearMessage: '実りの秋、カゴいっぱい!',
     countLabel: '収穫',
     goalDistance: 850,
