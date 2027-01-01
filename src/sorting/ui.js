@@ -31,7 +31,6 @@ const PLAY_HTML = `
 
 const swatch = (bin) => `<span class="swatch" style="--crop:${bin.color}"></span>${HARVEST[bin.kind].name}`;
 const TITLE_HTML = `
-  <p class="mode-sorting"><b>${SORTING.title}</b><span>${SORTING.description}</span></p>
   <dl class="mode-sorting">
     <div class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移動(矢印キーでもOK)</dd></div>
     <div class="keys"><dt><kbd>Space</kbd><kbd>E</kbd></dt><dd>持つ / 入れる</dd></div>
@@ -45,9 +44,7 @@ export class SortingUI {
   constructor({ onRetry, onTitle }) {
     this.cache = {};
     document.body.insertAdjacentHTML('beforeend', PLAY_HTML);
-    const [info, help] = document.createRange().createContextualFragment(TITLE_HTML).children;
-    $('start').before(info);
-    $('start').after(help);
+    $('start').insertAdjacentHTML('afterend', TITLE_HTML);
     for (const [id, action] of [['sorting-retry', onRetry], ['sorting-title', onTitle]]) {
       $(id).addEventListener('click', (e) => {
         e.currentTarget.blur();

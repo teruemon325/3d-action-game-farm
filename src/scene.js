@@ -4,6 +4,13 @@ import { add, damp, lambert } from './primitives.js';
 const SHADOW_SIZE = 64;
 const SHADOW_MAP = 2048;
 
+/** 正面アップのとき、文字と重ならないようテルボを右へ寄せる量 */
+export function titleShift({ aspect }) {
+  if (aspect <= 1.1) return 0;
+  if (window.innerHeight > 480) return -1.5;
+  return aspect > 2 ? -2.8 : -3.4; // スマホの横持ち
+}
+
 /** レンダラ・空・遠景・ライト・カメラをまとめて管理する */
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -81,9 +88,9 @@ export function createStage(canvas) {
     const { x, z } = target;
     if (mode === 'front') {
       // 横長画面では文字と重ならないようテルボを右側に寄せる
-      const shift = camera.aspect > 2 ? -2.8 : camera.aspect > 1.1 ? -1.5 : 0; // 2超はスマホの横持ち
+      const shift = titleShift(camera);
       wantPos.set(x + shift * 0.55, 1.9, z + 5.2);
-      wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 1.75, z);
+      wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 2.1, z);
     } else {
       wantPos.set(x * 0.65, 4.3, z + 7);
       wantLook.set(x * 0.75, 1.3, z - 6);

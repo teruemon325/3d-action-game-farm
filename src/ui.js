@@ -41,7 +41,7 @@ export class UI {
   setStage(stage, next, isLast) {
     this.radios.forEach((radio) => { radio.checked = radio.value === stage.id; });
     document.body.style.setProperty('--accent', stage.accent);
-    $('stage-title').textContent = stage.name;
+    $('stage-title').textContent = `${stage.name}（${stage.level}）`; // 小さい画面でだけ表示される
     $('stage-description').textContent = stage.description;
     // レア枠がないステージでは、いちばん得点の高いアイテムを紹介する
     const best = stage.rare?.kind ?? Object.keys(stage.items).reduce((a, b) => (HARVEST[b].score > HARVEST[a].score ? b : a));
@@ -59,6 +59,7 @@ export class UI {
   setMode(mode) {
     document.body.dataset.mode = mode;
     for (const m of ['run', 'sorting']) $(`mode-${m}`).setAttribute('aria-pressed', m === mode);
+    $('start').textContent = `${$(`mode-${mode}`).querySelector('b').textContent}をスタート`;
   }
 
   setMuted(muted) {

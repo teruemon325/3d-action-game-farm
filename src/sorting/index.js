@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Effects } from '../effects.js';
+import { titleShift } from '../scene.js';
 import { SORTING } from './config.js';
 import { SortingGame } from './game.js';
 import { SortingInput } from './input.js';
@@ -117,7 +118,7 @@ export class SortingMode {
       rate = follow;
     } else {
       // タイトル・終了時は正面から
-      const shift = camera.aspect > 2 ? -2.8 : camera.aspect > 1.1 ? -1.5 : 0;
+      const shift = titleShift(camera);
       want.set(x + shift * 0.55, 1.9, z + 5.2);
       wantLook.set(x + shift, camera.aspect > 1.1 ? 1.45 : 1.75, z);
       this.yaw = 0;

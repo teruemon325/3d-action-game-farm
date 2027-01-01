@@ -1,6 +1,5 @@
 /* ---- タイトル: モード切り替え ---- */
 [data-mode='sorting'] .mode-run, [data-mode='run'] .mode-sorting { display: none !important; }
-#title-screen > p.mode-sorting b { display: block; color: var(--accent); }
 
 .swatch {
   display: inline-block;
@@ -12,10 +11,6 @@
   background: var(--crop);
 }
 
-#modes { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(255 253 243 / 0.92); }
-#modes button { padding: 8px 20px; font-size: 16px; letter-spacing: 0; color: var(--ink); background: transparent; box-shadow: none; }
-#modes button:hover { background: #e6ead8; }
-#modes button[aria-pressed='true'] { color: #fff; background: var(--ink); }
 
 .sorting-bins { display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .sorting-bins span { white-space: nowrap; }
@@ -130,23 +125,12 @@
   #sorting-hud .sorting-guide { font-size: 15px; }
   #sorting-toast { top: 118px; }
 }
-@media (max-width: 460px) {
-  #modes button { padding: 7px 18px; font-size: 14px; }
-}
 @media (max-height: 480px) {
-  /* 横持ち: 縦に積むと入りきらないので、右上のミュートの隣に置く */
-  #modes { position: absolute; top: 14px; right: 76px; }
-  #modes button { padding: 8px 12px; font-size: 13px; }
-  #title-screen > p.mode-sorting b { display: inline; margin-right: 0.8em; }
   #sorting-hud .sorting-guide { grid-column: 1; justify-self: start; } /* 奥の看板を隠さない */
   #sorting-toast { top: 104px; font-size: 18px; padding: 4px 18px; }
   #sorting-result p { padding: 5px 14px; font-size: 14px; }
 }
-@media (max-width: 360px) and (min-height: 481px) {
-  /* とても小さい縦画面: 切替ボタンのぶんを詰めて、テルボの顔を見せる */
-  #title-screen { gap: 7px; padding-top: 14px; }
-  #modes { padding: 3px; }
-  #modes button { padding: 4px 16px; }
+@media (max-width: 360px) {
   #title-screen > .mode-sorting dt { min-width: 76px; }
   .sorting-bins { gap: 2px 8px; }
 }

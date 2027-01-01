@@ -1,7 +1,5 @@
 // スマート選果モードの調整値。ランモードの src/config.js とは独立している
 export const SORTING = {
-  title: 'スマート選果',
-  description: '作物を仕分けて60秒スコアアタック!',
   accent: '#0f7f86',
   theme: 'autumn', // 空・山・光に使う季節 (src/config.js の STAGES の id)
   bgm: 'summer', // soundData.js の BGM のキー
