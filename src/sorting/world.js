@@ -6,12 +6,36 @@ import { createBackdrop } from '../scene.js';
 import { buildLeafyTrees } from '../scenery.js';
 import { SORTING } from './config.js';
 
-const { yard, bins, binSize, tables, crates } = SORTING;
-const WOOD = lambert('#b57a3f');
+const { yard, bins, binSize, tables } = SORTING;
 const WOOD_DARK = lambert('#7d4f26');
 const METAL = lambert('#dfe7ea');
 const DARK = lambert('#26343a');
 const SCREEN = new THREE.MeshBasicMaterial({ color: '#5cf0ff' });
+
+/** 看板の文字 */
+function createLabel(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 464;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fffdf3';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#23402b';
+  ctx.font = `900 104px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // 太字のない書体でも遠くから読めるよう、縁取りで太らせる
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = 7;
+  ctx.lineJoin = 'round';
+  const at = [text, canvas.width / 2, canvas.height / 2 + 6, canvas.width - 24];
+  ctx.strokeText(...at);
+  ctx.fillText(...at);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return new THREE.MeshBasicMaterial({ map });
+}
 
 /** 箱庭(選果場)の景色と、置物の当たり判定 */
 export class SortingWorld {
@@ -23,9 +47,8 @@ export class SortingWorld {
     this.#buildGround(theme);
     this.#buildSurroundings(theme);
     tables.forEach((t) => this.#buildTable(t));
-    crates.forEach((c) => this.#buildCrates(c));
     this.bins = bins.map((b) => this.#buildBin(b));
-    this.colliders = [...this.bins.map((b) => b.box), ...tables, ...crates];
+    this.colliders = [...this.bins.map((b) => b.box), ...tables];
   }
 
   reset() {
@@ -57,7 +80,7 @@ export class SortingWorld {
       bin.frame.emissiveIntensity = bin.guide * pulse;
       bin.halo.visible = bin.arrow.visible = bin.guide > 0.03;
       bin.halo.material.opacity = bin.guide * 0.55 * pulse;
-      bin.arrow.position.y = 3.35 + Math.sin(this.time * 6) * 0.18;
+      bin.arrow.position.y = 4.4 + Math.sin(this.time * 6) * 0.18;
       bin.arrow.scale.setScalar(Math.max(0.01, bin.guide));
       bin.icon.rotation.y += dt * 1.2;
       bin.bounce = Math.max(0, bin.bounce - dt * 4);
@@ -154,23 +177,11 @@ export class SortingWorld {
     [0.14, 0.26, 0.2, 0.36].forEach((h, i) => add(g, new THREE.BoxGeometry(0.13, h, 0.02), SCREEN, -0.33 + i * 0.22, 1.33 + h / 2, -halfZ + 0.18, false));
   }
 
-  #buildCrates({ x, z, halfX }) {
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    this.scene.add(g);
-    const size = halfX * 2;
-    const box = new THREE.BoxGeometry(size - 0.1, 0.6, size - 0.1);
-    const edge = new THREE.BoxGeometry(size, 0.1, size);
-    for (const level of [0, 1]) {
-      add(g, box, WOOD, 0, 0.32 + level * 0.64, 0);
-      add(g, edge, WOOD_DARK, 0, 0.6 + level * 0.64, 0);
-    }
-  }
-
   #buildBin(def) {
     const { halfX, halfZ, height } = binSize;
     const object = new THREE.Group();
     object.position.set(def.x, 0, def.z);
+    object.rotation.y = def.turn * (Math.PI / 2);
     this.scene.add(object);
 
     // 上の開いた箱
@@ -190,18 +201,22 @@ export class SortingWorld {
       for (const t of [-1, 1]) add(object, new THREE.BoxGeometry(0.2, height, 0.2), frame, s * halfX, height / 2, t * halfZ);
     }
 
-    // 入れる作物の看板
-    for (const s of [-1, 1]) add(object, new THREE.BoxGeometry(0.1, 1.5, 0.1), WOOD_DARK, s * 1.0, height + 0.6, -halfZ + 0.05);
-    add(object, new THREE.BoxGeometry(2.3, 1.25, 0.1), lambert('#fffdf3'), 0, 2.25, -halfZ + 0.05);
-    add(object, new THREE.BoxGeometry(2.5, 0.14, 0.14), wall, 0, 2.92, -halfZ + 0.05);
-    const icon = createItem(def.icon);
-    icon.position.set(0, 2.25, -halfZ + 0.5);
-    icon.scale.setScalar(0.95);
-    object.add(icon);
+    // 入れる作物の看板: 名前と3Dモデル。左右のコンテナの看板は、カメラから読めるよう斜めに向ける
+    const sign = new THREE.Group();
+    sign.position.z = -halfZ + 0.2;
+    sign.rotation.y = -def.turn * 0.9;
+    object.add(sign);
+    for (const s of [-1, 1]) add(sign, new THREE.BoxGeometry(0.12, 3.4, 0.12), WOOD_DARK, s * 1.1, 1.8, -0.1);
+    add(sign, new THREE.BoxGeometry(2.6, 1.35, 0.1), lambert('#fffdf3'), 0, 2.1, 0);
+    add(sign, new THREE.BoxGeometry(3.1, 1.0, 0.14), wall, 0, 3.25, 0);
+    add(sign, new THREE.PlaneGeometry(2.9, 0.8), createLabel(HARVEST[def.kind].name), 0, 3.25, 0.08, false);
+    const icon = createItem(def.kind);
+    icon.position.set(0, 2.1, 0.5);
+    sign.add(icon);
 
     // 足元の光と矢印
     const halo = add(object, new THREE.BoxGeometry(halfX * 2 + 1.3, 0.02, halfZ * 2 + 1.3), new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, depthWrite: false }), 0, 0.03, 0, false);
-    const arrow = add(object, new THREE.ConeGeometry(0.34, 0.6, 4), glow('#ffd92e', 0.7), 0, 3.35, 0, false);
+    const arrow = add(object, new THREE.ConeGeometry(0.34, 0.6, 4), glow('#ffd92e', 0.7), 0, 4.4, 0, false);
     arrow.rotation.x = Math.PI;
 
     const ball = new THREE.SphereGeometry(0.33, 14, 10);
@@ -209,6 +224,9 @@ export class SortingWorld {
       object, ball, glow('#ffffff', 0.2), ((i % 5) - 2) * 0.6 + rand(-0.06, 0.06), 0.6 + Math.floor(i / 15) * 0.3 + rand(0, 0.25), (Math.floor(i / 5) - 1) * 0.62,
     ));
 
-    return { ...def, object, frame, frameColor, glowColor, halo, arrow, icon, contents, box: { x: def.x, z: def.z, halfX, halfZ }, count: 0, guide: 0, bounce: 0 };
+    // 横向きのコンテナは、当たり判定の縦横も入れ替わる
+    const box = { x: def.x, z: def.z, halfX: def.turn ? halfZ : halfX, halfZ: def.turn ? halfX : halfZ };
+    const front = { x: def.turn, z: def.turn ? 0 : 1 }; // 正面の向き
+    return { ...def, object, frame, frameColor, glowColor, halo, arrow, icon, contents, box, front, count: 0, guide: 0, bounce: 0 };
   }
 }

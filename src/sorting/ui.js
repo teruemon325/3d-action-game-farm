@@ -29,14 +29,15 @@ const PLAY_HTML = `
     <p class="hint"><kbd>R</kbd> キーでももう1回</p>
   </section>`;
 
-const swatch = (bin) => `<span class="swatch" style="--crop:${bin.color}"></span>${bin.name}`;
+const swatch = (bin) => `<span class="swatch" style="--crop:${bin.color}"></span>${HARVEST[bin.kind].name}`;
 const TITLE_HTML = `
   <p class="mode-sorting"><b>${SORTING.title}</b><span>${SORTING.description}</span></p>
   <dl class="mode-sorting">
     <div class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移動(矢印キーでもOK)</dd></div>
     <div class="keys"><dt><kbd>Space</kbd><kbd>E</kbd></dt><dd>持つ / 入れる</dd></div>
-    <div class="touch-only"><dt>スマホ</dt><dd>左のスティックで移動、右のボタンで持つ / 入れる</dd></div>
-    ${SORTING.bins.map((b) => `<div><dt>${swatch(b)}</dt><dd>${b.accepts ? b.accepts.map((k) => `${HARVEST[k].name}(+${HARVEST[k].score}点)`).join('・') : 'そのほかの野菜'}</dd></div>`).join('')}
+    <div class="touch-only"><dt>スマホ</dt><dd>左で移動、右のボタンで持つ / 入れる</dd></div>
+    <div><dt>コンテナ</dt><dd class="sorting-bins">${SORTING.bins.map((b) => `<span>${swatch(b)}</span>`).join('')}</dd></div>
+    <div><dt class="rare-key">${HARVEST.satoimo.name}</dt><dd>金の輪が目印のレア枠(+${HARVEST.satoimo.score}点)</dd></div>
   </dl>`;
 
 /** 選果モードの画面表示。要素はすべてここで作る */
@@ -65,8 +66,8 @@ export class SortingUI {
     return true;
   }
 
-  /** held: 持っている作物の種類 / action: ボタンの文字 */
-  updateHud({ time, score, combo, held, action }) {
+  /** held: 持っている作物の種類 / position: テルボの位置 / action: ボタンの文字 */
+  updateHud({ time, score, combo, held, position, action }) {
     this.#text('sorting-time', Math.ceil(time));
     $('sorting-hud').classList.toggle('hurry', time <= 10);
     if (this.#text('sorting-score', score.toLocaleString()) && score > 0) {
@@ -78,8 +79,13 @@ export class SortingUI {
       this.cache.held = held;
       const guide = $('sorting-guide');
       const bin = held && binFor(held);
-      guide.textContent = held ? `${HARVEST[held].name} → ${bin.name}` : '作物に近づいて「持つ」';
+      guide.innerHTML = held ? `${swatch(bin)}のコンテナへ<i id="sorting-arrow"></i>` : '作物に近づいて「持つ」';
       guide.style.setProperty('--crop', bin ? bin.color : 'transparent');
+    }
+    if (held) {
+      // コンテナのある向きを指す(画面の外にあるときの目印)
+      const bin = binFor(held);
+      $('sorting-arrow').style.transform = `rotate(${Math.atan2(bin.x - position.x, position.z - bin.z)}rad)`;
     }
   }
 

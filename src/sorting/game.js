@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { HARVEST } from '../config.js';
 import { createItem } from '../items.js';
 import { pickWeighted, rand } from '../primitives.js';
-import { SORTING, binFor } from './config.js';
+import { SORTING } from './config.js';
 import { distanceToBox } from './collision.js';
 
 const ITEM_Y = 0.62;
@@ -37,11 +37,14 @@ export class SortingGame {
     this.effects.reset();
     this.marker.visible = false;
     while (this.list.length < SORTING.maxItems) this.#spawn(true);
+    // タイトル画面では、カメラの目の前にある作物を隠す
+    this.list.forEach(({ object }) => { object.visible = object.position.z < 1; });
   }
 
   start() {
     this.reset();
     this.state = 'playing';
+    this.list.forEach(({ object }) => { object.visible = true; });
     this.#updateHud();
   }
 
@@ -55,7 +58,7 @@ export class SortingGame {
     }
     const bin = this.#nearestBin();
     if (!bin) this.#putDown();
-    else if (bin.id === binFor(this.held.kind).id) this.#succeed(bin);
+    else if (bin.kind === this.held.kind) this.#succeed(bin);
     else this.#fail(bin);
   }
 
@@ -96,7 +99,7 @@ export class SortingGame {
   /** 正しいコンテナほど近づくと強く光る */
   get guides() {
     return this.world.bins.map((bin) => {
-      if (!this.held || this.state !== 'playing' || bin.id !== binFor(this.held.kind).id) return 0;
+      if (!this.held || this.state !== 'playing' || bin.kind !== this.held.kind) return 0;
       const d = distanceToBox(this.walker.position, bin.box);
       return d > SORTING.guideRange ? 0 : 0.45 + 0.55 * (1 - d / SORTING.guideRange);
     });
@@ -156,7 +159,11 @@ export class SortingGame {
     this.combo = 0;
     this.wrong++;
     // コンテナにはね返されて、手前の床へ落ちる
-    const spot = this.#freeSpot(bin.box.x + rand(-1, 1), bin.box.z + bin.box.halfZ + 2.6);
+    const out = SORTING.binSize.halfZ + 2.6;
+    const spot = this.#freeSpot(
+      bin.box.x + (bin.front.x ? bin.front.x * out : rand(-1, 1)),
+      bin.box.z + (bin.front.z ? bin.front.z * out : rand(-1, 1)),
+    );
     this.#throw(spot, 2.2, (item) => this.list.push(item));
     this.audio.playSe('sortWrong');
     this.ui.toast('ちがうコンテナだよ!', '#5b6b73');
@@ -259,6 +266,7 @@ export class SortingGame {
       score: this.score,
       combo: this.combo,
       held: this.held?.kind ?? null,
+      position: this.walker.position,
       action: !this.held ? '持つ' : this.#nearestBin() ? '入れる' : '置く',
     });
   }

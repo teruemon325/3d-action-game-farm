@@ -17,6 +17,9 @@
 #modes button:hover { background: #e6ead8; }
 #modes button[aria-pressed='true'] { color: #fff; background: var(--ink); }
 
+.sorting-bins { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.sorting-bins span { white-space: nowrap; }
+
 /* ---- プレイ中 ---- */
 #sorting-hud, #sorting-controls { display: none; }
 [data-screen='sorting'] #sorting-hud {
@@ -45,6 +48,15 @@
 .sorting-combo { justify-self: end; }
 .sorting-combo strong { color: var(--red); }
 #sorting-hud .sorting-guide { grid-column: 1 / -1; justify-self: center; border-bottom: 5px solid var(--crop); }
+#sorting-arrow {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  vertical-align: -4px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%);
+}
 
 #sorting-toast {
   position: fixed;
@@ -126,6 +138,7 @@
   #modes { position: absolute; top: 14px; right: 76px; }
   #modes button { padding: 8px 12px; font-size: 13px; }
   #title-screen > p.mode-sorting b { display: inline; margin-right: 0.8em; }
+  #sorting-hud .sorting-guide { grid-column: 1; justify-self: start; } /* 奥の看板を隠さない */
   #sorting-toast { top: 104px; font-size: 18px; padding: 4px 18px; }
   #sorting-result p { padding: 5px 14px; font-size: 14px; }
 }
@@ -134,4 +147,6 @@
   #title-screen { gap: 7px; padding-top: 14px; }
   #modes { padding: 3px; }
   #modes button { padding: 4px 16px; }
+  #title-screen > .mode-sorting dt { min-width: 76px; }
+  .sorting-bins { gap: 2px 8px; }
 }
