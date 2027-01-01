@@ -19,7 +19,7 @@
         <div class="hud-label"><span id="stage-name"></span><span>ゴールまで <strong id="remain">0</strong> m</span></div>
         <div class="bar"><i id="progress"></i></div>
       </div>
-      <div class="hud-drone" id="drone-box">
+      <div class="hud-drone" id="drone-box" hidden>
         <div class="hud-label" id="drone-label"></div>
         <div class="bar"><i id="drone-bar"></i></div>
       </div>
@@ -50,7 +50,7 @@
         <div class="keys"><dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>レーン移動(この画面ではステージ選択)</dd></div>
         <div class="keys"><dt><kbd>Space</kbd></dt><dd>ジャンプ(かかしは跳べません)</dd></div>
         <div><dt>スマホ</dt><dd>スワイプ / 下のボタン<span class="touch-only">(左右で移動、上でジャンプ)</span></dd></div>
-        <div><dt class="drone-key">青いドローン</dt><dd>まわりのアイテムを自動で集める</dd></div>
+        <div id="drone-row" hidden><dt class="drone-key">青いドローン</dt><dd>まわりのアイテムを自動で集める</dd></div>
         <div><dt class="rare-key" id="best-name"></dt><dd id="best-note"></dd></div>
       </dl>
     </section>

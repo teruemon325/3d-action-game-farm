@@ -160,7 +160,7 @@ export class Game {
     this.player.fillBasket(this.total, info.color);
     if (item.kind !== 'apple') this.ui.announce(info);
     // ドローンが集めた分は数えない(永久に続いてしまうため)
-    if (!item.attracted && ++this.charge >= CONFIG.droneCharge) this.#startDrone();
+    if (CONFIG.enableAutoDrone && !item.attracted && ++this.charge >= CONFIG.droneCharge) this.#startDrone();
   }
 
   #startDrone() {

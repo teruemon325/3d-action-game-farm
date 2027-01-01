@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 export class UI {
   constructor({ stages, onStart, onSelect, onNext, onTitle, onMute }) {
     this.cache = {};
+    for (const id of ['drone-box', 'drone-row']) $(id).hidden = !CONFIG.enableAutoDrone;
     const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle, mute: onMute };
     for (const [id, action] of Object.entries(actions)) {
       $(id).addEventListener('click', (e) => {

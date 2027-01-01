@@ -12,6 +12,7 @@ export const CONFIG = {
 
   clearBonus: 1000,
 
+  enableAutoDrone: false, // true にすると自動収穫ドローンが復活(アイテム・ゲージ・説明文も出る)
   droneDuration: 6, // ドローンモードの秒数
   droneCharge: 20, // この数を自力で集めるとドローン出動
   droneRange: 16, // 引き寄せる前方距離 (m)
@@ -62,7 +63,7 @@ export const HARVEST = {
  *   arcChance     跳べる障害物の上にアイテムのアーチが出る確率
  *   lineCount     列と列の間に並ぶアイテムの数(奇数、5まで)
  *   mixChance     並びの真ん中が別の種類に変わる確率
- *   drones        青いドローンが出る位置(コース全体に対する割合)
+ *   drones        青いドローンが出る位置(コース全体に対する割合)。enableAutoDrone が true のときだけ使う
  * items         出やすさの比率(大きいほどよく出る)
  * rare          レア枠の種類と、1コースに出る個数 [最小, 最大]。null ならレア枠なし
  * featured      プレイ中の画面に個数を出す種類
