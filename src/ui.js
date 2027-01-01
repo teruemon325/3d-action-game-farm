@@ -3,9 +3,9 @@ import { CONFIG, HARVEST } from './config.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor({ stages, onStart, onSelect, onNext, onTitle }) {
+  constructor({ stages, onStart, onSelect, onNext, onTitle, onMute }) {
     this.cache = {};
-    const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle };
+    const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle, mute: onMute };
     for (const [id, action] of Object.entries(actions)) {
       $(id).addEventListener('click', (e) => {
         e.currentTarget.blur(); // Space がボタンを再度押さないように
@@ -44,6 +44,12 @@ export class UI {
     $('featured-name').textContent = HARVEST[stage.featured].name;
     $('next').textContent = isLast ? '最初のステージへ' : '次のステージへ';
     $('next').title = next.name;
+  }
+
+  setMuted(muted) {
+    $('mute').classList.toggle('muted', muted);
+    $('mute').setAttribute('aria-pressed', muted);
+    $('mute').title = muted ? '音を出す (M)' : '音を消す (M)';
   }
 
   /** screen: 'title' | 'playing' | 'result'(表示切り替えは CSS 側) */

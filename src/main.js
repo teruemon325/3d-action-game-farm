@@ -1,4 +1,5 @@
 import './style.css';
+import { GameAudio } from './audio.js';
 import { STAGES } from './config.js';
 import { Course } from './course.js';
 import { DroneBuddy } from './drone.js';
@@ -17,6 +18,7 @@ const effects = new Effects();
 const weather = new Weather();
 view.scene.add(course.object, player.object, drone.object, effects.object, weather.object);
 
+const audio = new GameAudio();
 let stageIndex = 0;
 const ui = new UI({
   stages: STAGES,
@@ -24,9 +26,15 @@ const ui = new UI({
   onSelect: selectStage,
   onNext: () => { selectStage(stageIndex + 1); start(); },
   onTitle: () => selectStage(stageIndex),
+  onMute: toggleMute,
 });
-const game = new Game({ player, course, drone, effects, ui, stage: STAGES[0] });
+const game = new Game({ player, course, drone, effects, ui, audio, stage: STAGES[0] });
 selectStage(0);
+ui.setMuted(audio.muted);
+
+function toggleMute() {
+  ui.setMuted(audio.toggleMute());
+}
 
 /** ステージを切り替えてタイトル画面を出す(最後の次は最初に戻る) */
 function selectStage(index) {
@@ -42,6 +50,7 @@ function selectStage(index) {
 }
 
 function start() {
+  audio.unlock(); // 自動再生制限があるため、必ずクリックやキー操作の中で呼ぶ
   // タイトルからはカメラが回り込み、リトライ時は即座にスタート地点へ
   if (game.state !== 'title') view.resetCamera();
   game.start();
@@ -58,6 +67,7 @@ const KEYS = {
   ArrowRight: () => move(1),
   Space: () => game.jump(),
   Enter: () => { if (game.state === 'title') start(); },
+  KeyM: toggleMute,
   KeyR: () => { if (game.state !== 'title') start(); },
 };
 window.addEventListener('keydown', (e) => {
@@ -82,4 +92,4 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-if (import.meta.env.DEV) Object.assign(window, { __game: game, __selectStage: selectStage }); // 開発時の動作確認用
+if (import.meta.env.DEV) Object.assign(window, { __game: game, __audio: audio, __selectStage: selectStage }); // 開発時の動作確認用

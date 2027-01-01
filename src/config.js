@@ -15,6 +15,14 @@ export const CONFIG = {
   droneRange: 16, // 引き寄せる前方距離 (m)
 };
 
+/** 音量 (0〜1)。曲や効果音そのものは soundData.js */
+export const AUDIO = {
+  volume: 0.8, // 全体
+  bgmVolume: 0.5,
+  seVolume: 0.9,
+  comboWindow: 0.9, // この秒数以内に続けて取ると、収穫音が1段ずつ上がる
+};
+
 /**
  * 集めるものの名前・得点・色。
  * rare: 金の輪と豪華な演出が付く / hot: 湯気と暖色の光が付く
@@ -40,6 +48,7 @@ export const HARVEST = {
 /**
  * ステージ一覧。ここに1件追加すれば選択画面にも自動で並ぶ。
  *
+ * bgm           soundData.js の BGM のキー
  * goalDistance  ゴールまでの距離 (m)
  * speed         [開始時, ゴール直前] の速度 (m/s)
  * slide         レーン移動の滑り。null なら滑らない
@@ -65,6 +74,7 @@ export const HARVEST = {
 export const STAGES = [
   {
     id: 'spring',
+    bgm: 'spring',
     name: '春の芽吹き畑',
     season: '春',
     level: 'やさしい',
@@ -98,6 +108,7 @@ export const STAGES = [
   },
   {
     id: 'summer',
+    bgm: 'summer',
     name: '夏の太陽畑',
     season: '夏',
     level: 'ふつう',
@@ -130,6 +141,7 @@ export const STAGES = [
   },
   {
     id: 'autumn',
+    bgm: 'autumn',
     name: '秋のりんご＆さといも畑',
     season: '秋',
     level: 'ややむずかしい',
@@ -161,6 +173,7 @@ export const STAGES = [
   },
   {
     id: 'winter',
+    bgm: 'winter',
     name: '冬のあったかグルメラン',
     season: '冬',
     level: 'むずかしい',

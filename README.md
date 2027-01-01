@@ -38,6 +38,7 @@ npm run preview  # ビルド結果の確認
 | Enter | タイトル画面でスタート |
 | Space | ジャンプ(木箱・わらロールは跳べる。かかしは横によける) |
 | R | リトライ |
+| M | 音のON/OFF(右上のスピーカーボタンと同じ) |
 
 ## 得点
 
@@ -56,6 +57,14 @@ npm run preview  # ビルド結果の確認
 
 青いドローンを取るか、アイテムを自力で20個集めると、6秒間ドローンがまわりのアイテムを自動で集めます。
 
+## 音
+
+BGM と効果音はすべて Web Audio API でその場で作るオリジナルで、音声ファイルは使っていません。START を押した時点から鳴ります。音のON/OFFはブラウザに保存されます。
+
+- **音量**: `src/config.js` の `AUDIO`
+- **曲や効果音の変更**: `src/soundData.js`(曲は `G4 . C5 .` のような音名で書けます)
+- **MP3 への差し替え**: `public/audio/` にファイルを置き、`soundData.js` の該当項目を `{ url: './audio/spring.mp3', volume: 1, key: 0 }` のように書き換えます。BGM は `BGM`、効果音は `SE` です。
+
 ## ファイル
 
 | ファイル | 役割 |
@@ -73,5 +82,7 @@ npm run preview  # ビルド結果の確認
 | `src/drone.js` | ドローンのモデルと飛行 |
 | `src/effects.js` | 取得エフェクト・雪煙・紙吹雪 |
 | `src/gameLogic.js` | 状態遷移・当たり判定・得点 |
+| `src/audio.js` | 音の再生・ミュート・自動再生制限への対応 |
+| `src/soundData.js` | BGM の譜面・楽器・効果音 |
 | `src/ui.js` / `src/style.css` | HUD・タイトル・結果画面 |
 | `src/primitives.js` | 図形生成の共通関数 |

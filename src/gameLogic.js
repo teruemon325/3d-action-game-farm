@@ -9,8 +9,8 @@ const CLEAR_RUN = 13; // ゴール後に走り抜ける距離
 
 /** state: 'title' → 'playing' → 'clear' | 'over' */
 export class Game {
-  constructor({ player, course, drone, effects, ui, stage }) {
-    Object.assign(this, { player, course, drone, effects, ui });
+  constructor({ player, course, drone, effects, ui, audio, stage }) {
+    Object.assign(this, { player, course, drone, effects, ui, audio });
     this.state = 'title';
     this.chest = new THREE.Vector3();
     this.setStage(stage);
@@ -26,6 +26,7 @@ export class Game {
     this.drone.reset();
     this.effects.reset();
     this.course.setStage(stage);
+    this.audio.playBgm(stage.bgm);
   }
 
   #resetStats() {
@@ -60,12 +61,16 @@ export class Game {
     this.effects.reset();
     this.course.regenerate();
     this.state = 'playing';
+    this.audio.playBgm(this.stage.bgm);
     this.ui.show('playing');
     this.#updateHud();
   }
 
   moveLane(direction) {
-    if (this.state === 'playing') this.player.moveLane(direction);
+    if (this.state !== 'playing') return;
+    const before = this.player.lane;
+    this.player.moveLane(direction);
+    if (this.player.lane !== before) this.audio.playSe('lane');
   }
 
   jump() {
@@ -79,7 +84,9 @@ export class Game {
       this.speed = THREE.MathUtils.lerp(...this.stage.speed, t);
     }
 
+    const wasGrounded = this.player.grounded;
     this.player.update(dt, this.speed);
+    if (wasGrounded && !this.player.grounded) this.audio.playSe('jump');
     this.chest.copy(this.player.position).y += 0.9;
 
     if (this.state === 'playing') {
@@ -146,6 +153,7 @@ export class Game {
     const info = HARVEST[item.kind];
     this.harvest[item.kind]++;
     this.score += info.score;
+    this.audio.playSe(info.rare ? 'rare' : 'pickup');
     if (info.rare) this.effects.jackpot(position, ['#ffd02e', '#fff2a8', '#ffffff', '#ff9a2e'], this.speed);
     else this.effects.burst(position, [info.color, '#ffd84d', '#ffffff'], 10, 4, this.speed);
 
@@ -158,6 +166,7 @@ export class Game {
   #startDrone() {
     this.charge = 0;
     this.droneTime = CONFIG.droneDuration;
+    this.audio.playSe('drone');
   }
 
   #hitObstacle() {
@@ -175,6 +184,8 @@ export class Game {
     this.stateTime = 0;
     this.droneTime = 0;
     this.player.setPose('crash');
+    this.audio.stopBgm(0.05);
+    this.audio.playSe('fail');
     this.effects.burst(this.chest, ['#ffd84d', '#ffffff', '#c98a48'], 26, 5);
   }
 
@@ -183,6 +194,8 @@ export class Game {
     this.stateTime = 0;
     this.droneTime = 0;
     this.score += CONFIG.clearBonus;
+    this.audio.stopBgm();
+    this.audio.playSe('clear');
     this.nextConfetti = 0;
   }
 
