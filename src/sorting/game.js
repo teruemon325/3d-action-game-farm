@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { HARVEST } from '../config.js';
 import { createItem } from '../items.js';
-import { pickWeighted, rand } from '../primitives.js';
+import { pick, rand } from '../primitives.js';
 import { SORTING } from './config.js';
 import { distanceToBox } from './collision.js';
 import { SortingRobot } from './robot.js';
@@ -37,6 +37,8 @@ export class SortingGame {
     this.held = null;
     this.flying = [];
     this.list = []; // 床にある作物
+    this.bag = []; // これから出す1組の残り
+    this.rareAt = SORTING.rare.at.map(([from, to]) => rand(from, to));
     this.items.clear();
     this.walker.hands.clear();
     this.walker.reset();
@@ -44,7 +46,7 @@ export class SortingGame {
     this.world.reset();
     this.effects.reset();
     this.marker.visible = false;
-    while (this.list.length < SORTING.maxItems) this.#spawn(true);
+    while (this.list.length < SORTING.maxItems) this.#spawn(this.#nextKind(), true);
     // タイトル画面では、カメラの目の前にある作物を隠す
     this.list.forEach(({ object }) => { object.visible = object.position.z < 1; });
   }
@@ -86,7 +88,14 @@ export class SortingGame {
       const now = Math.ceil(this.time);
       if (now !== before && now > 0 && now <= 5) this.audio.playSe('sortTick');
       this.spawnTime -= dt;
-      if (this.list.length < SORTING.maxItems && this.spawnTime <= 0) this.#spawn();
+      if (this.spawnTime <= 0 && this.list.filter(({ kind }) => kind !== SORTING.rare.kind).length < SORTING.maxItems) {
+        this.#spawn(this.#nextKind());
+        this.spawnTime = SORTING.spawnInterval;
+      }
+      if (SORTING.duration - this.time >= this.rareAt[0]) {
+        this.rareAt.shift();
+        this.#spawn(SORTING.rare.kind);
+      }
       if (this.time <= 0) this.#finish();
     } else if (this.state === 'over' && !this.finished && this.stateTime > 1.4) {
       this.finished = true;
@@ -257,8 +266,15 @@ export class SortingGame {
       && this.list.every(({ object }) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z) > gap);
   }
 
-  #spawn(instant = false) {
-    const kind = pickWeighted(SORTING.items);
+  /** 1種類ずつの組から、残っているものを1つ選ぶ */
+  #nextKind() {
+    if (!this.bag.length) this.bag = [...SORTING.items];
+    const kind = pick(this.bag);
+    this.bag.splice(this.bag.indexOf(kind), 1);
+    return kind;
+  }
+
+  #spawn(kind, instant = false) {
     const { halfX, halfZ } = SORTING.yard;
     const p = this.walker.position;
     let spot;
@@ -271,7 +287,6 @@ export class SortingGame {
     object.position.copy(spot);
     this.items.add(object);
     this.list.push({ kind, object, age: instant ? 1 : 0 });
-    this.spawnTime = SORTING.spawnInterval;
   }
 
   #animateItems(dt) {

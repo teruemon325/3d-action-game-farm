@@ -48,6 +48,7 @@ const SORTING_HTML = `
   <h4>コツ</h4>
   <ul class="tips">
     <li>作物を持つと、入れるコンテナが近くで光る。遠いときは画面上の矢印が目印。</li>
+    <li>${HARVEST[SORTING.rare.kind].name}は、毎回${SORTING.rare.at.length}個だけ出る。ほかの作物は、どれも同じ割合で出るよ。</li>
     <li>続けて正解すると、2コンボ目から ${SORTING.comboBonus}点ずつボーナスが増える(${SORTING.comboMax}コンボまで)。まちがえるとコンボは0にもどるよ。</li>
   </ul>
   <h4>自動選果ロボ</h4>

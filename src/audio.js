@@ -2,6 +2,7 @@ import { AUDIO } from './config.js';
 import { BGM, DRUMS, INSTRUMENTS, SE } from './soundData.js';
 
 const LOOK_AHEAD = 1; // この秒数だけ先の音符まで予約しておく(処理落ちしても途切れないように)
+const CHECK_INTERVAL = 300; // 音の時計が進んでいるかを見る間隔 (ミリ秒)
 const TICK = 60; // 予約を見直す間隔 (ms)
 const STORAGE_KEY = 'terubo-muted';
 const JINGLES = new Set(['clear', 'fail']); // 次の BGM が始まったら止める長めの音
@@ -89,6 +90,7 @@ export class GameAudio {
   constructor() {
     this.ctx = null;
     this.paused = false;
+    this.bgm = null;
     this.sounds = { ...SE };
     this.buffers = new Map(); // url → 読み込み済みの音声
     this.combo = 0;
@@ -106,8 +108,17 @@ export class GameAudio {
     if (this.ctx) return this.#resume();
     const Context = window.AudioContext ?? window.webkitAudioContext;
     if (!context && !Context) return;
-    const ctx = context ?? new Context({ latencyHint: 'interactive' });
+    this.#build(context ?? new Context({ latencyHint: 'interactive' }));
+    if (context) return;
+    this.#resume();
+    this.#watch();
+    for (const sound of [...Object.values(BGM), ...Object.values(SE)]) if (sound.url) this.#load(sound.url);
+  }
+
+  #build(ctx) {
     this.ctx = ctx;
+    this.lastTime = null;
+    this.stalled = 0; // 音の時計が止まっているのを、続けて何回見たか
 
     // 音が重なっても割れないよう、最後に圧縮をかける
     const limiter = ctx.createDynamicsCompressor();
@@ -118,17 +129,60 @@ export class GameAudio {
     this.master.gain.value = this.muted ? 0 : AUDIO.volume;
     this.master.connect(limiter);
     this.seOut = this.#group(AUDIO.seVolume);
+  }
 
-    if (context) return;
-    this.#resume();
-    // タブを隠したら止め、戻ったら再開する。iOS は再開にも操作が要る場合があるので、次の操作でも試みる
-    document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : this.#resume()));
-    for (const type of ['pointerup', 'keydown']) window.addEventListener(type, () => this.#resume());
-    for (const sound of [...Object.values(BGM), ...Object.values(SE)]) if (sound.url) this.#load(sound.url);
+  /** 画面を隠したら止め、戻ったら再開する */
+  #watch() {
+    document.addEventListener('visibilitychange', () => {
+      this.lastTime = null;
+      if (document.hidden) this.ctx.suspend().catch(() => {});
+      else this.#resume();
+    });
+    window.addEventListener('pageshow', () => this.#resume());
+    // iOS は再開に操作が要ることがあるので、次の操作でも試みる
+    for (const type of ['pointerup', 'touchend', 'keydown']) window.addEventListener(type, () => this.#onGesture());
+    setInterval(() => this.#checkClock(), CHECK_INTERVAL);
   }
 
   #resume() {
-    if (this.ctx.state !== 'running' && !document.hidden && !this.paused) this.ctx.resume().catch(() => {});
+    // state は当てにならないことがあるので見ない(再生中に呼んでも害はない)
+    if (!document.hidden && !this.paused) this.ctx.resume().catch(() => {});
+  }
+
+  /** iOS では、別のアプリから戻ると state が running のまま無音になることがある。時計が進むかで見分ける */
+  #checkClock() {
+    const { ctx } = this;
+    if (document.hidden || this.paused) {
+      this.lastTime = null;
+      this.stalled = 0;
+      return;
+    }
+    const now = ctx.currentTime;
+    this.stalled = now === this.lastTime ? this.stalled + 1 : 0;
+    if (this.lastTime !== null && now > this.lastTime) this.rebuilt = false;
+    this.lastTime = now;
+    // まずは、いったん止めてから再開してみる
+    if (this.stalled === 2 && ctx.state === 'running') {
+      ctx.suspend().catch(() => {}).then(() => { if (this.ctx === ctx) this.#resume(); });
+    }
+  }
+
+  #onGesture() {
+    // 再開し直しても止まったままなら、作り直す。新しい音は操作の中でないと鳴らせない
+    if (this.stalled >= 4 && !this.rebuilt && !document.hidden && !this.paused) this.#rebuild();
+    else if (this.ctx.state !== 'running' || this.stalled) this.#resume();
+  }
+
+  #rebuild() {
+    const name = this.bgm?.name;
+    this.bgm?.sequencer?.stop();
+    this.bgm = this.jingleOut = null;
+    this.lastPickup = -Infinity;
+    this.ctx.close().catch(() => {});
+    this.rebuilt = true; // 音の出ない環境で、何度も作り直さないように
+    this.#build(new (window.AudioContext ?? window.webkitAudioContext)({ latencyHint: 'interactive' }));
+    this.#resume();
+    if (name) this.playBgm(name);
   }
 
   #group(volume) {
@@ -177,7 +231,7 @@ export class GameAudio {
     this.key = track.key ?? 0;
 
     const out = this.#group(AUDIO.bgmVolume * (track.url ? 1 : track.volume));
-    const bgm = { out };
+    const bgm = { name, out };
     this.bgm = bgm;
     if (track.url) {
       this.#playFile(track, out, { loop: true, isCurrent: () => this.bgm === bgm });

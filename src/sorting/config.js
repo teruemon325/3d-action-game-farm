@@ -16,10 +16,13 @@ export const SORTING = {
   dropRange: 1.9, // コンテナの端から、この距離で「入れる」ができる (m)
   guideRange: 7, // 正しいコンテナがこの距離から光り始める (m)
 
-  maxItems: 9, // 同時に並ぶ作物の数
+  maxItems: 9, // 同時に並ぶ作物の数(レアは別に数える)
   spawnInterval: 0.6, // 補充の間隔 (秒)
-  // 出やすさの比率。得点と名前は src/config.js の HARVEST を使う。作物を足すときは bins にも足す
-  items: { apple: 23, satoimo: 8, cabbage: 23, tomato: 23, eggplant: 23 },
+  // 運で得点が変わらないよう、1種類ずつを1組にして、組の中の順番だけを混ぜて出す。
+  // 得点と名前は src/config.js の HARVEST を使う。作物を足すときは bins にも足す
+  items: ['apple', 'cabbage', 'tomato', 'eggplant'],
+  // レアは毎回この数だけ出る。[早くて, 遅くて] 開始から何秒後か
+  rare: { kind: 'satoimo', at: [[2, 12], [20, 32], [38, 46]] },
 
   camera: { back: 8.6, height: 5, lookAhead: 4.5, sway: 0.28, follow: 6 }, // sway: 進行方向へ回り込む角度 (ラジアン)
 
