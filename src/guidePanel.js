@@ -16,6 +16,7 @@ const RUN_HTML = `
   <ul class="controls">
     ${control(`${keys('A', 'D')} / ${keys('←', '→')}`, '<span>左右スワイプ /</span> <span>← → ボタン</span>', 'レーン移動')}
     ${control(keys('Space', '↑', 'W'), '<span>上スワイプ /</span> <span>↑ ボタン</span>', 'ジャンプ')}
+    ${control(keys('P', 'Esc'), '右上の ⏸ ボタン', '一時停止')}
     <li class="keys"><span class="how">${keys('R')}</span><span>はじめからやり直す</span></li>
   </ul>
   <h4>コツ</h4>
@@ -36,6 +37,7 @@ const SORTING_HTML = `
   <ul class="controls">
     ${control(`${keys('W', 'A', 'S', 'D')} / 矢印`, '左のスティック', 'ファムロボくんの移動')}
     ${control(keys('Space', 'E'), '右のボタン', '持つ / 入れる / 置く')}
+    ${control(keys('P', 'Esc'), '右上の ⏸ ボタン', '一時停止')}
     <li class="keys"><span class="how">${keys('R')}</span><span>はじめからやり直す</span></li>
   </ul>
   <h4>コンテナと得点</h4>

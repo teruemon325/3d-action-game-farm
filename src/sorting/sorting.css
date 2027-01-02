@@ -19,7 +19,7 @@
 #sorting-hud, #sorting-controls { display: none; }
 [data-screen='sorting'] #sorting-hud {
   position: fixed;
-  inset: 16px 80px auto 16px; /* 右上はミュートボタンの場所 */
+  inset: 16px 140px auto 16px; /* 右上は一時停止とミュートボタンの場所 */
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 8px 12px;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Effects } from '../effects.js';
+import { isPaused } from '../pausePanel.js';
 import { titleShift } from '../scene.js';
 import { SORTING } from './config.js';
 import { SortingGame } from './game.js';
@@ -14,6 +15,7 @@ import { SortingWorld } from './world.js';
  * 共有するのは描画器 (renderer) と音 (audio) だけ。
  *   showTitle()  タイトル画面の背景として表示
  *   start()      60秒のプレイを開始(もう1回も同じ)
+ *   pause()      押しっぱなしの移動を離す(止めるのは呼び出し側が update を呼ばないことで行う)
  *   update(dt) / render() / keydown(event)
  */
 export class SortingMode {
@@ -43,7 +45,7 @@ export class SortingMode {
       stick: this.ui.stick,
       knob: this.ui.knob,
       button: this.ui.button,
-      isActive: () => document.body.dataset.screen === 'sorting',
+      isActive: () => document.body.dataset.screen === 'sorting' && !isPaused(),
       onAction: () => this.game.action(),
     });
 
@@ -76,6 +78,10 @@ export class SortingMode {
     this.audio.unlock(); // クリックやキー操作の中で呼ばれる
     this.audio.playBgm(SORTING.bgm);
     this.show('sorting');
+  }
+
+  pause() {
+    this.input.reset();
   }
 
   /** ミュート以外のキー操作 */

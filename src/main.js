@@ -9,6 +9,7 @@ import { Game } from './gameLogic.js';
 import { Player } from './player.js';
 import { PlayerPanel } from './playerPanel.js';
 import { GuidePanel } from './guidePanel.js';
+import { PausePanel, isPaused } from './pausePanel.js';
 import { RecordPanel } from './recordPanel.js';
 import { PlayerStore } from './records.js';
 import { createStage } from './scene.js';
@@ -45,6 +46,14 @@ store.onChange(() => ui.setBests(store.current.records));
 const guidePanel = new GuidePanel(store);
 const playerPanel = new PlayerPanel(store, { onRanks: () => guidePanel.open('rank') });
 const game = new Game({ player, course, drone, effects, ui, audio, stage: STAGES[0] });
+const pausePanel = new PausePanel({
+  onChange: (paused) => {
+    audio.setPaused(paused);
+    if (paused && mode === 'sorting') sorting.pause();
+  },
+  onGuide: () => guidePanel.open(),
+  onTitle: () => (mode === 'sorting' ? sorting.showTitle() : selectStage(stageIndex)),
+});
 selectStage(0);
 ui.setMuted(audio.muted);
 
@@ -108,6 +117,11 @@ const KEYS = {
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+R などは妨げない
   if (document.querySelector('dialog[open]') || e.target.closest?.('input[type="text"]')) return; // パネルを開いている間・名前の入力中
+  if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
+    e.preventDefault(); // この Esc で、開いたパネルがすぐ閉じないように
+    pausePanel.pause();
+    return;
+  }
   if (mode === 'sorting' && e.code !== 'KeyM') {
     sorting.keydown(e);
     return;
@@ -125,7 +139,7 @@ window.addEventListener('keydown', (e) => {
 
 setupTouch({
   canvas: document.getElementById('game'),
-  isPlaying: () => document.body.dataset.screen === 'playing',
+  isPlaying: () => document.body.dataset.screen === 'playing' && !isPaused(),
   onLeft: () => game.moveLane(-1),
   onRight: () => game.moveLane(1),
   onJump: () => game.jump(),
@@ -136,14 +150,17 @@ function loop(now) {
   const dt = Math.min(Math.max(now - previous, 0) / 1000, 0.05); // タブ復帰時などの飛びを防ぐ
   previous = now;
   requestAnimationFrame(loop);
+  const paused = isPaused(); // 止めている間も、画面の回転などに備えて描画は続ける
   if (mode === 'sorting') {
-    sorting.update(dt);
+    if (!paused) sorting.update(dt);
     sorting.render();
     return;
   }
-  game.update(dt);
-  weather.update(dt, player.position.z);
-  view.update(dt, game.cameraMode, player.position);
+  if (!paused) {
+    game.update(dt);
+    weather.update(dt, player.position.z);
+    view.update(dt, game.cameraMode, player.position);
+  }
   view.render();
 }
 requestAnimationFrame(loop);

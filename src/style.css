@@ -44,7 +44,7 @@ body, #game {
 /* ---- プレイ中 ---- */
 #hud {
   position: fixed;
-  inset: 16px 80px auto 16px; /* 右上はミュートボタンの場所 */
+  inset: 16px 140px auto 16px; /* 右上は一時停止とミュートボタンの場所 */
   grid-template-columns: 1fr minmax(160px, 420px) 1fr;
   gap: 16px;
   align-items: start;
@@ -224,7 +224,7 @@ button {
 #to-title { color: var(--ink); background: var(--paper); box-shadow: 0 6px 0 #b9b49c; }
 #retry { padding: 12px 28px; font-size: 22px; }
 
-#mute {
+.corner {
   position: fixed;
   z-index: 1; /* タイトル・結果画面より手前 */
   top: 16px;
@@ -240,7 +240,7 @@ button {
   box-shadow: none;
   touch-action: manipulation;
 }
-#mute:hover { background: #fff; }
+.corner:hover { background: #fff; }
 #mute .cross, #mute.muted .wave { display: none; }
 #mute.muted .cross { display: inline; }
 #mute.muted { color: var(--red); }
@@ -293,7 +293,7 @@ kbd {
 
 @media (max-width: 720px) {
   #hud { grid-template-columns: 1fr 1fr; gap: 8px; inset: 8px 66px auto 8px; }
-  #mute { top: 8px; right: 8px; }
+  .corner { top: 8px; right: 8px; }
   #toast { top: 168px; }
   .hud-progress { grid-column: 1 / -1; grid-row: 2; }
   .hud-drone { width: 100%; max-width: 170px; }

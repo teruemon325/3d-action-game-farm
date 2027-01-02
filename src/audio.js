@@ -82,11 +82,13 @@ class Sequencer {
  *   playBgm(name)  ループ再生(再生中の曲は止まる)
  *   stopBgm()
  *   playSe(name)
+ *   setPaused(on)  一時停止中は音をすべて止め、解除すると続きから鳴らす
  *   toggleMute()   ミュートを切り替えて、新しい状態を返す
  */
 export class GameAudio {
   constructor() {
     this.ctx = null;
+    this.paused = false;
     this.sounds = { ...SE };
     this.buffers = new Map(); // url → 読み込み済みの音声
     this.combo = 0;
@@ -126,7 +128,7 @@ export class GameAudio {
   }
 
   #resume() {
-    if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {});
+    if (this.ctx.state !== 'running' && !document.hidden && !this.paused) this.ctx.resume().catch(() => {});
   }
 
   #group(volume) {
@@ -215,6 +217,13 @@ export class GameAudio {
 
     if (sound.url) this.#playFile(sound, out);
     else sound(this.ctx, out, now + 0.005, { combo: this.combo, key: this.key, ...options });
+  }
+
+  setPaused(paused) {
+    this.paused = paused;
+    if (!this.ctx) return;
+    if (paused) this.ctx.suspend().catch(() => {});
+    else this.#resume();
   }
 
   toggleMute() {
