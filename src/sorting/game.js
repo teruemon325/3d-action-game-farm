@@ -4,6 +4,7 @@ import { createItem } from '../items.js';
 import { pickWeighted, rand } from '../primitives.js';
 import { SORTING } from './config.js';
 import { distanceToBox } from './collision.js';
+import { SortingRobot } from './robot.js';
 
 const ITEM_Y = 0.62;
 
@@ -19,6 +20,12 @@ export class SortingGame {
       new THREE.MeshBasicMaterial({ color: '#12b5c9' }),
     );
     world.scene.add(this.marker);
+    this.robot = new SortingRobot({
+      world,
+      audio,
+      take: (item) => this.#take(item),
+      deliver: (item, bin) => this.#robotDeliver(item, bin),
+    });
     this.reset();
   }
 
@@ -33,6 +40,7 @@ export class SortingGame {
     this.items.clear();
     this.walker.hands.clear();
     this.walker.reset();
+    this.robot.reset();
     this.world.reset();
     this.effects.reset();
     this.marker.visible = false;
@@ -82,12 +90,13 @@ export class SortingGame {
       if (this.time <= 0) this.#finish();
     } else if (this.state === 'over' && !this.finished && this.stateTime > 1.4) {
       this.finished = true;
-      this.onFinish({ score: this.score, correct: this.correct, wrong: this.wrong, maxCombo: this.maxCombo });
+      this.onFinish({ score: this.score, correct: this.correct, wrong: this.wrong, maxCombo: this.maxCombo, robotCount: this.robot.count });
     }
 
     this.#animateItems(dt);
     this.effects.update(dt);
     const target = this.state === 'playing' && !this.held ? this.#nearestItem() : null;
+    this.robot.update(dt, { state: this.state, list: this.list, walker: this.walker, held: this.held, wanted: target });
     this.marker.visible = Boolean(target);
     if (target) {
       this.marker.position.set(target.object.position.x, 0.08, target.object.position.z);
@@ -105,9 +114,14 @@ export class SortingGame {
     });
   }
 
-  #hold(item) {
+  /** 床から取り上げる */
+  #take(item) {
     this.list.splice(this.list.indexOf(item), 1);
     this.spawnTime = SORTING.spawnInterval;
+  }
+
+  #hold(item) {
+    this.#take(item);
     this.held = item;
     item.object.position.set(0, 0, 0);
     item.object.scale.setScalar(1);
@@ -119,6 +133,10 @@ export class SortingGame {
   #throw(to, height, onLand) {
     const item = this.held;
     this.held = null;
+    this.#toss(item, to, height, onLand);
+  }
+
+  #toss(item, to, height, onLand) {
     const from = item.object.getWorldPosition(new THREE.Vector3());
     this.items.add(item.object);
     item.object.position.copy(from);
@@ -141,18 +159,32 @@ export class SortingGame {
     const bonus = (Math.min(this.combo, SORTING.comboMax) - 1) * SORTING.comboBonus;
     this.score += info.score + bonus;
 
-    const to = new THREE.Vector3(bin.box.x, 0.9, bin.box.z);
-    this.#throw(to, 1.2, (item) => {
-      this.items.remove(item.object);
-      this.world.fill(bin, kind);
-      const at = to.clone();
-      at.y = 1.5;
+    this.#throw(new THREE.Vector3(bin.box.x, 0.9, bin.box.z), 1.2, (item) => {
+      const at = this.#store(item, bin);
       if (info.rare) this.effects.jackpot(at, ['#ffd02e', '#fff2a8', '#ffffff', '#ff9a2e'], 0);
       else this.effects.burst(at, [info.color, '#ffd84d', '#ffffff'], 18, 4.5);
     });
     this.audio.playSe('sortCorrect', { combo: this.combo - 1 });
     if (info.rare) this.audio.playSe('rare');
     this.ui.toast(`+${info.score + bonus}${this.combo > 1 ? ` ${this.combo}コンボ!` : ''}`, bin.color);
+    this.robot.charge();
+  }
+
+  /** 自動選果ロボの分は基本点だけ。コンボは増えも切れもしない */
+  #robotDeliver(item, bin) {
+    const { color, score } = HARVEST[item.kind];
+    this.score += score;
+    this.#toss(item, new THREE.Vector3(bin.box.x, 0.9, bin.box.z), 0.9, () => {
+      this.effects.burst(this.#store(item, bin), [color, '#5cf0ff', '#ffffff'], 10, 3.5);
+    });
+    this.audio.playSe('sortRobotDone');
+  }
+
+  /** コンテナの中身にする。戻り値は粒を出す位置 */
+  #store(item, bin) {
+    this.items.remove(item.object);
+    this.world.fill(bin, item.kind);
+    return new THREE.Vector3(bin.box.x, 1.5, bin.box.z);
   }
 
   #fail(bin) {
@@ -219,7 +251,9 @@ export class SortingGame {
   }
 
   #isFree(spot, gap) {
+    const { dock } = SORTING.robot;
     return this.world.colliders.every((box) => distanceToBox(spot, box) > 0.85)
+      && Math.hypot(dock.x - spot.x, dock.z - spot.z) > 1.7
       && this.list.every(({ object }) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z) > gap);
   }
 
@@ -267,6 +301,7 @@ export class SortingGame {
       combo: this.combo,
       held: this.held?.kind ?? null,
       position: this.walker.position,
+      robot: this.robot,
       action: !this.held ? '持つ' : this.#nearestBin() ? '入れる' : '置く',
     });
   }

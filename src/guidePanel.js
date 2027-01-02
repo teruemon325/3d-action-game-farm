@@ -48,6 +48,12 @@ const SORTING_HTML = `
   <ul class="tips">
     <li>作物を持つと、入れるコンテナが近くで光る。遠いときは画面上の矢印が目印。</li>
     <li>続けて正解すると、2コンボ目から ${SORTING.comboBonus}点ずつボーナスが増える(${SORTING.comboMax}コンボまで)。まちがえるとコンボは0にもどるよ。</li>
+  </ul>
+  <h4>自動選果ロボ</h4>
+  <ul class="tips">
+    <li>自分で${SORTING.robot.chargeCount}個正解するたびに、約${SORTING.robot.workTime}秒間出動! センサーで作物を見分けて、コンテナまで運んでくれる。</li>
+    <li>ロボの分は作物の点だけが入る。コンボは増えも切れもしないよ。</li>
+    <li>レアの${HARVEST.satoimo.name}は運ばないので、自分でねらおう。</li>
   </ul>`;
 
 const RUN_CONDITIONS = RANKS.run.goals.map((goal) => {

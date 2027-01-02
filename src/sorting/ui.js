@@ -10,6 +10,7 @@ const PLAY_HTML = `
     <div class="sorting-time"><span>のこり</span> <strong id="sorting-time">60</strong> 秒</div>
     <div class="sorting-combo">コンボ <strong id="sorting-combo">0</strong></div>
     <div class="sorting-guide" id="sorting-guide"></div>
+    <div class="sorting-robot" id="sorting-robot">自動選果ロボ <span class="pips">${'<i></i>'.repeat(SORTING.robot.chargeCount)}</span><b id="sorting-robot-time"></b></div>
   </div>
   <div id="sorting-toast" aria-hidden="true"></div>
   <div id="sorting-controls">
@@ -23,7 +24,7 @@ const PLAY_HTML = `
       <div class="final">最終スコア<strong id="sorting-final">0</strong><span class="cheer"></span></div>
       <div class="record-panel" id="sorting-record"></div>
     </div>
-    <p class="sorting-detail"><span>正解 <b id="sorting-correct"></b> 個</span><span>まちがい <b id="sorting-wrong"></b> 回</span><span>最大コンボ <b id="sorting-max"></b></span></p>
+    <p class="sorting-detail"><span>正解 <b id="sorting-correct"></b> 個</span><span>まちがい <b id="sorting-wrong"></b> 回</span><span>最大コンボ <b id="sorting-max"></b></span><span>自動選果ロボ <b id="sorting-robot-count"></b> 個</span></p>
     <div class="actions">
       <button id="sorting-retry" type="button">もう1回</button>
       <button id="sorting-title" type="button">タイトルへ戻る</button>
@@ -39,6 +40,7 @@ const TITLE_HTML = `
     <div class="touch-only"><dt>スマホ</dt><dd>左でファムロボくんを操作、右で持つ / 入れる</dd></div>
     <div><dt>コンテナ</dt><dd class="sorting-bins">${SORTING.bins.map((b) => `<span>${swatch(b)}</span>`).join('')}</dd></div>
     <div><dt class="rare-key">${HARVEST.satoimo.name}</dt><dd>金の輪が目印のレア枠(+${HARVEST.satoimo.score}点)</dd></div>
+    <div class="robot-key"><dt>自動ロボ</dt><dd>${SORTING.robot.chargeCount}個正解するたびに出動!</dd></div>
   </dl>`;
 
 /** 選果モードの画面表示。要素はすべてここで作る */
@@ -65,8 +67,8 @@ export class SortingUI {
     return true;
   }
 
-  /** held: 持っている作物の種類 / position: ファムロボくんの位置 / action: ボタンの文字 */
-  updateHud({ time, score, combo, held, position, action }) {
+  /** held: 持っている作物の種類 / position: ファムロボくんの位置 / action: ボタンの文字 / robot: 自動選果ロボ */
+  updateHud({ time, score, combo, held, position, action, robot }) {
     this.#text('sorting-time', Math.ceil(time));
     $('sorting-hud').classList.toggle('hurry', time <= 10);
     if (this.#text('sorting-score', score.toLocaleString()) && score > 0) {
@@ -74,6 +76,12 @@ export class SortingUI {
     }
     this.#text('sorting-combo', combo);
     this.#text('sorting-action', action);
+    this.#text('sorting-robot-time', !robot.working ? '' : robot.timeLeft > 0 ? `出動中 ${Math.ceil(robot.timeLeft)}` : 'もどります');
+    if (this.cache.charged !== robot.charged) {
+      this.cache.charged = robot.charged;
+      document.querySelectorAll('#sorting-robot i').forEach((pip, i) => pip.classList.toggle('on', i < robot.charged));
+    }
+    $('sorting-robot').classList.toggle('working', robot.working);
     if (this.cache.held !== held) {
       this.cache.held = held;
       const guide = $('sorting-guide');
@@ -101,7 +109,8 @@ export class SortingUI {
     ], 1100);
   }
 
-  showResult({ score, correct, wrong, maxCombo }) {
+  showResult({ score, correct, wrong, maxCombo, robotCount }) {
+    $('sorting-robot-count').textContent = robotCount;
     $('sorting-final').textContent = score.toLocaleString();
     $('sorting-correct').textContent = correct;
     $('sorting-wrong').textContent = wrong;

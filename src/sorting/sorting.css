@@ -42,7 +42,14 @@
 #sorting-hud.hurry .sorting-time strong { color: #fff; }
 .sorting-combo { justify-self: end; }
 .sorting-combo strong { color: var(--red); }
-#sorting-hud .sorting-guide { grid-column: 1 / -1; justify-self: center; border-bottom: 5px solid var(--crop); }
+#sorting-hud .sorting-guide { grid-area: 2 / 1 / auto / -1; justify-self: center; border-bottom: 5px solid var(--crop); }
+/* 自動選果ロボの充電ゲージ */
+#sorting-hud .sorting-robot { grid-area: 2 / 1; justify-self: start; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.sorting-robot .pips { display: flex; gap: 4px; }
+.sorting-robot .pips i { width: 10px; height: 16px; border-radius: 3px; background: #d5d9c8; }
+.sorting-robot .pips i.on { background: #12b5c9; }
+.sorting-robot b:empty { display: none; }
+#sorting-hud .sorting-robot.working { color: #fff; background: var(--accent); }
 #sorting-arrow {
   display: inline-block;
   width: 20px;
@@ -122,10 +129,13 @@
   #sorting-hud .sorting-time strong { font-size: 26px; }
   #sorting-hud .sorting-time span { display: none; }
   #sorting-hud .sorting-guide { font-size: 15px; }
-  #sorting-toast { top: 118px; }
+  #sorting-hud .sorting-robot { grid-area: 3 / 1 / auto / -1; gap: 6px; font-size: 12px; }
+  .sorting-robot .pips i { width: 8px; height: 13px; }
+  #sorting-toast { top: 142px; }
 }
 @media (max-height: 480px) {
-  #sorting-hud .sorting-guide { grid-column: 1; justify-self: start; } /* 奥の看板を隠さない */
+  #sorting-hud .sorting-guide { grid-area: 2 / 1; justify-self: start; } /* 奥の看板を隠さない */
+  #sorting-hud .sorting-robot { grid-area: 3 / 1; }
   #sorting-toast { top: 104px; font-size: 18px; padding: 4px 18px; }
   #sorting-result p { padding: 5px 14px; font-size: 14px; }
 }

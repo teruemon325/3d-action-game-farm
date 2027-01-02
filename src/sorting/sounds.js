@@ -28,6 +28,24 @@ export const SORTING_SE = {
     }
     [0, 1, 2].forEach((i) => tone(ctx, out, { freq: 330 - i * 60, to: 190 - i * 30, at: at + 0.36 + i * 0.1, dur: 0.11, vol: 0.34 - i * 0.07 }));
   },
+  // 自動選果ロボ出動: ピポパッ↑ + ウィーン
+  sortRobotGo(ctx, out, at) {
+    [660, 880, 1320].forEach((freq, i) => tone(ctx, out, { type: 'triangle', freq, at: at + 0.3 + i * 0.09, dur: 0.1, vol: 0.3 }));
+    tone(ctx, out, { type: 'triangle', freq: 170, to: 430, at: at + 0.58, dur: 0.4, vol: 0.18 });
+  },
+  // スキャン: ピロロロ
+  sortRobotScan(ctx, out, at) {
+    for (let i = 0; i < 5; i++) tone(ctx, out, { freq: 1500 + (i % 2) * 420, at: at + i * 0.09, dur: 0.06, vol: 0.1 });
+  },
+  // 判定: ピコン
+  sortRobotFound(ctx, out, at) {
+    tone(ctx, out, { type: 'triangle', freq: 1175, at, dur: 0.07, vol: 0.2 });
+    tone(ctx, out, { type: 'triangle', freq: 1760, at: at + 0.08, dur: 0.14, vol: 0.2 });
+  },
+  // コンテナへ: ポン
+  sortRobotDone(ctx, out, at) {
+    tone(ctx, out, { type: 'triangle', freq: 520, to: 780, at, dur: 0.13, vol: 0.3 });
+  },
   // 残りわずか: ピッ
   sortTick(ctx, out, at) {
     tone(ctx, out, { type: 'square', freq: 1175, at, dur: 0.08, vol: 0.12 });
