@@ -130,11 +130,29 @@ npm run build    # dist/ に本番用ファイルを出力
 npm run preview  # ビルド結果を確認
 ```
 
+## 🏷️ バージョン管理
+
+今のバージョンは、タイトル画面の右下に小さく出ます。変更の内容は [更新履歴](CHANGELOG.md) にまとめています。
+
+| 変更の大きさ | 例 | 番号 |
+| --- | --- | --- |
+| 不具合の修正・小さな調整 | 表示のずれを直す | 1.0 → 1.0.1 |
+| 新しい遊びや機能 | 新ステージを足す | 1.0 → 1.1 |
+| ゲーム全体の大きな作り変え | 操作やルールを一新する | 1.0 → 2.0 |
+
+番号は `package.json` の `version` で管理しています。次のコマンドで変えると、ビルドしたときにゲームの表示も変わります。あわせて `CHANGELOG.md` に変更内容を書きます。
+
+```bash
+npm version 1.1.0 --no-git-tag-version
+```
+
 ## 📁 ディレクトリ構成
 
 ```text
 .
 ├── index.html            画面の土台(タイトル・結果画面など)
+├── package.json          バージョン番号と使うパッケージ
+├── CHANGELOG.md          更新履歴
 ├── vite.config.js        Vite の設定
 ├── docs/                 この README の画像
 ├── .github/workflows/    GitHub Pages への自動公開

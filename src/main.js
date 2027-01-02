@@ -54,6 +54,7 @@ const pausePanel = new PausePanel({
   onGuide: () => guidePanel.open(),
   onTitle: () => (mode === 'sorting' ? sorting.showTitle() : selectStage(stageIndex)),
 });
+document.getElementById('version').textContent = `ver ${__APP_VERSION__.replace(/\.0$/, '')}`; // 1.0.0 は 1.0、1.0.1 はそのまま
 selectStage(0);
 ui.setMuted(audio.muted);
 
