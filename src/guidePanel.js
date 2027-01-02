@@ -58,7 +58,36 @@ const RANK_LISTS = [
   ['sorting', 'sorting', '📦 スマート選果のランク', RANKS.sorting.names, SORTING_CONDITIONS],
 ];
 
-const TABS = [['run', '農園ラン'], ['sorting', 'スマート選果'], ['rank', 'ランク']];
+/** ファムロボくんの紹介。文章はここで変えられる */
+const HERO = {
+  lead: '岩手県北上市のハイテク農園ではたらく、元気いっぱいの農業ロボット!',
+  profile: [
+    ['おしごと', '四季の畑での収穫と、作物の仕分け'],
+    ['チャームポイント', '麦わら帽子からぴょこんと出た双葉と、にっこり笑う画面の顔'],
+    ['いつもの服', '青いオーバーオールに、緑の手袋と長ぐつ'],
+    ['たいせつな道具', '背中の大きな収穫カゴ'],
+    ['とくいなこと', '木箱やわらロールをぴょんと跳びこえること'],
+    ['ちょっとにがて', '冬のつるつる雪道'],
+  ],
+};
+const HERO_SVG = `
+  <svg viewBox="0 0 200 210" role="img" aria-label="ファムロボくんの絵">
+    <path d="M62 150h76l8 60H54z" fill="#2f6fd0"/><path d="M70 138h60v22H70z" fill="#fbfdff"/>
+    <path d="M76 138v24M124 138v24" stroke="#2f6fd0" stroke-width="11"/><rect x="74" y="158" width="52" height="34" rx="5" fill="#2f6fd0"/><rect x="85" y="170" width="30" height="16" rx="4" fill="#2459ab"/>
+    <circle cx="76" cy="164" r="4.5" fill="#ffd23f"/><circle cx="124" cy="164" r="4.5" fill="#ffd23f"/>
+    <path d="M60 158Q40 168 40 188" fill="none" stroke="#fbfdff" stroke-width="15" stroke-linecap="round"/><circle cx="40" cy="194" r="12" fill="#2f9e4f"/>
+    <path d="M140 156Q164 152 170 130" fill="none" stroke="#fbfdff" stroke-width="15" stroke-linecap="round"/><circle cx="171" cy="120" r="12" fill="#2f9e4f"/>
+    <rect x="37" y="86" width="14" height="34" rx="6" fill="#2f6fd0"/><rect x="149" y="86" width="14" height="34" rx="6" fill="#2f6fd0"/>
+    <rect x="46" y="62" width="108" height="82" rx="20" fill="#fbfdff"/><rect x="57" y="76" width="86" height="56" rx="9" fill="#10171f"/>
+    <path d="M69 103q9-15 18 0M113 103q9-15 18 0M92 113q8 9 16 0" fill="none" stroke="#5cf0ff" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="100" cy="66" rx="82" ry="12" fill="#f2c02e"/><path d="M62 62L70 34Q100 24 130 34L138 62Q100 72 62 62z" fill="#ffd23f"/><path d="M62 62l3-11q35 10 70 0l3 11q-38 10-76 0z" fill="#2f9e4f"/>
+    <path d="M100 30V14" stroke="#4fc45a" stroke-width="5" stroke-linecap="round"/><path d="M100 16Q78 20 70 2 92-4 100 16zM100 16Q122 20 130 2 108-4 100 16z" fill="#4fc45a"/>
+  </svg>`;
+const HERO_HTML = `
+  <div class="hero">${HERO_SVG}<div><h4>ファムロボくん</h4><p>${HERO.lead}</p></div></div>
+  <ul class="profile">${HERO.profile.map(([label, text]) => `<li><b>${label}</b><span>${text}</span></li>`).join('')}</ul>`;
+
+const TABS = [['run', '農園ラン'], ['sorting', 'スマート選果'], ['rank', 'ランク'], ['hero', 'ファムロボくん']];
 
 /** タイトル画面の「遊び方・ランク」。内容は設定ファイルの値から作る */
 export class GuidePanel {
@@ -75,7 +104,8 @@ export class GuidePanel {
       </div>
       <div class="guide-page" data-page="run">${RUN_HTML}</div>
       <div class="guide-page" data-page="sorting">${SORTING_HTML}</div>
-      <div class="guide-page" data-page="rank"></div>`;
+      <div class="guide-page" data-page="rank"></div>
+      <div class="guide-page" data-page="hero">${HERO_HTML}</div>`;
     document.body.append(this.dialog);
 
     this.button.addEventListener('click', () => this.open());
@@ -88,7 +118,7 @@ export class GuidePanel {
     this.dialog.addEventListener('close', () => this.button.blur()); // Enter でまた開かないように
   }
 
-  /** tab: 'run' | 'sorting' | 'rank' */
+  /** tab: 'run' | 'sorting' | 'rank' | 'hero' */
   open(tab = document.body.dataset.mode === 'sorting' ? 'sorting' : 'run') {
     this.#renderRanks();
     this.dialog.showModal();

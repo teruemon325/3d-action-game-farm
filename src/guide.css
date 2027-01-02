@@ -56,12 +56,26 @@
 .rank-list em { display: inline-block; max-width: 100%; padding: 0 9px; border-radius: 999px; overflow-wrap: anywhere; font-size: 12px; font-style: normal; color: #fff; background: #2f8a46; }
 .guide-page .next { margin-top: 8px; font-size: 14px; color: #a4480a; }
 
+#guide-dialog .tabs button { white-space: nowrap; }
+.hero { display: flex; align-items: center; gap: 14px; padding: 12px 14px 0; border-radius: 16px; background: linear-gradient(#bfe6fb, #d9f0c4); overflow: hidden; }
+.hero svg { flex: none; align-self: flex-end; display: block; width: min(150px, 42%); }
+.hero h4 { margin: 0 0 4px; font-size: min(20px, 5.2vw); white-space: nowrap; color: var(--ink); }
+.hero div { padding-bottom: 12px; }
+.guide-page .profile { margin-top: 12px; }
+.profile li { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 6px 12px; border-radius: 10px; background: #f0f3e4; }
+.profile b { flex: 0 0 9em; color: #23793a; }
+.profile span { flex: 1 1 14em; }
+
 @media (max-width: 460px), (max-aspect-ratio: 11/10) {
   /* 縦長の画面: 左上に、ミュートボタンと左右対称に置く */
   #guide-button { left: 16px; right: auto; flex-direction: column; gap: 0; width: 50px; font-size: 10px; line-height: 1.1; }
   #guide-button .icon { font-size: 15px; line-height: 1.2; }
 }
-@media (max-width: 460px) { #guide-button { top: 8px; left: 8px; } }
+@media (max-width: 460px) {
+  #guide-button { top: 8px; left: 8px; }
+  #guide-dialog .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  #guide-dialog .tabs button { font-size: 14px; }
+}
 @media (max-height: 480px) {
   #guide-button { top: 8px; gap: 3px; width: 60px; height: 34px; font-size: 11px; line-height: 1.15; }
   #guide-button .icon { font-size: 15px; }
