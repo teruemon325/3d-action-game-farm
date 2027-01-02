@@ -2,11 +2,11 @@
 #player-button {
   position: fixed;
   top: 16px;
-  right: 76px; /* 右端はミュートボタン */
+  right: 184px; /* 右に「遊び方・ランク」とミュートボタン */
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: min(240px, 46vw);
+  max-width: min(340px, 36vw);
   height: 50px;
   padding: 0 16px;
   border-radius: 14px;
@@ -17,7 +17,9 @@
   box-shadow: none;
 }
 #player-button:hover { background: #fff; }
-#player-button .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#player-button .who { display: grid; min-width: 0; text-align: left; line-height: 1.3; }
+#player-button .who span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#player-button .title { font-size: 12px; color: #23793a; }
 #player-button .name::before { content: 'プレイヤー：'; }
 
 /* ---- 共通の入力欄と小さいボタン ---- */
@@ -45,7 +47,7 @@
 .form-message:not(:empty) { margin-top: 6px; }
 
 /* ---- 管理パネル ---- */
-#player-dialog {
+dialog {
   width: min(460px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   margin: auto;
@@ -57,10 +59,10 @@
   background: var(--paper);
   overscroll-behavior: contain;
 }
-#player-dialog::backdrop { background: rgb(20 40 26 / 0.55); }
+dialog::backdrop { background: rgb(20 40 26 / 0.55); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .dialog-head h3 { font-size: 21px; }
-#player-dialog .close { width: 44px; height: 44px; padding: 0; font-size: 18px; color: var(--ink); background: #e9eedd; box-shadow: none; }
+dialog .close { width: 44px; height: 44px; padding: 0; font-size: 18px; color: var(--ink); background: #e9eedd; box-shadow: none; }
 .player-list, .ranking { display: grid; gap: 8px; padding: 0; list-style: none; }
 .player-list li { display: flex; gap: 8px; }
 .player-list .choose {
@@ -88,10 +90,13 @@
 .new-player { margin: 16px 0; padding: 12px 14px; border-radius: 14px; background: #eef3e2; }
 .new-player label, .guest-save label { display: block; margin-bottom: 6px; font-size: 14px; }
 #player-dialog h4 { margin-bottom: 8px; font-size: 16px; }
-.ranking-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-.ranking-tabs button { flex: 1; padding: 8px 0; font-size: 15px; letter-spacing: 0; color: var(--ink); background: #e9eedd; box-shadow: none; }
-.ranking-tabs button:hover { background: #d9e3c4; }
-.ranking-tabs button[aria-pressed='true'] { color: #fff; background: var(--ink); }
+.to-ranks { width: 100%; margin-bottom: 16px; padding: 10px; font-size: 15px; letter-spacing: 0; color: var(--ink); background: #ffe9a3; box-shadow: none; }
+.to-ranks:hover { background: #ffdf7d; }
+:is(.ranking-tabs, .tabs) { display: flex; gap: 6px; }
+.ranking-tabs { margin-bottom: 8px; }
+:is(.ranking-tabs, .tabs) button { flex: 1; padding: 8px 0; font-size: 15px; letter-spacing: 0; color: var(--ink); background: #e9eedd; box-shadow: none; }
+:is(.ranking-tabs, .tabs) button:hover { background: #d9e3c4; }
+:is(.ranking-tabs, .tabs) button[aria-pressed='true'] { color: #fff; background: var(--ink); }
 .ranking { gap: 4px; font-size: 15px; }
 .ranking li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
 .ranking li:nth-child(odd) { border-radius: 10px; background: #f4f5e8; }
@@ -166,22 +171,35 @@
 
 @media (max-width: 460px), (max-aspect-ratio: 11/10) {
   /* 縦長の画面: 中央のロゴとぶつからないよう、見出しと同じ行に置く */
-  #player-button { position: static; justify-self: end; max-width: 100%; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; }
+  #player-button { position: static; justify-self: end; max-width: 100%; height: 40px; padding: 0 12px; font-size: 14px; line-height: 1.2; }
   #player-button .name::before { content: none; }
   #modes-label { grid-column: 1; align-self: center; justify-self: start; margin-bottom: 0; white-space: nowrap; }
   #modes .mode-card { margin-top: 5px; }
 }
 @media (max-width: 460px) {
-  #player-button { height: 32px; font-size: 13px; }
+  /* 称号が最後まで読めるように、左の見出しの近くまで広がってよい */
+  #player-button { width: max-content; max-width: min(190px, 50vw); height: 35px; padding: 0 8px; gap: 4px; font-size: 13px; }
+  #player-button .who { line-height: 1.2; }
+  #player-button .title { font-size: min(11px, 3.2vw); }
   #stages i, .mode-best { font-size: 11px; }
   .result-main { width: 100%; }
   .result-main > * { flex: 1 1 100%; }
   :is(#result-screen, #sorting-result) .actions { flex-wrap: nowrap; gap: 6px; width: 100%; }
   .actions button { flex: 1 1 auto; padding: 11px 4px !important; font-size: min(14px, 3.8vw) !important; letter-spacing: 0; white-space: nowrap; }
 }
+@media (max-width: 460px), (max-height: 480px) {
+  #player-button .icon { display: none; }
+  .mode-note:has(.mode-best:not([hidden])) span:nth-child(2) { display: none; } /* ベストが出たらカードを伸ばさず入れ替える */
+}
 @media (max-height: 480px) {
+  #modes .mode-best { display: inline-block; margin-left: 6px; }
+  .mode-note:has(.mode-best:not([hidden])) span:nth-child(1) { display: none; } /* 1行に収まる短いほうを残す */
+  .mode-note:has(.mode-best:not([hidden])) span:nth-child(2) { display: inline-block; }
+  #modes .mode-best[hidden] { display: none; }
   #result-stage { display: none; } /* 名前の入力欄まで見えるように */
-  #player-button { top: 8px; height: 34px; max-width: 150px; padding: 0 12px; font-size: 13px; }
+  #player-button { top: 8px; right: 142px; height: 34px; max-width: 156px; padding: 0 7px; gap: 3px; font-size: 12px; }
+  #player-button .who { line-height: 1.2; }
+  #player-button .title { font-size: 10px; }
   #player-button .name::before { content: none; }
   #stages i { font-size: 11px; }
   .record-panel { padding: 6px 14px; gap: 3px; font-size: 13px; }

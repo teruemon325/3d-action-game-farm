@@ -434,6 +434,7 @@ kbd {
   #title-screen { gap: 7px; padding-top: 8px; }
   #title-screen > p { padding: 4px 14px; }
   dt { min-width: 54px; }
+  #modes-label { padding-inline: 10px; font-size: 12px; }
   #modes .mode-card { gap: 2px 4px; padding-inline: 5px; }
   #modes b { font-size: 14px; }
   #result-screen { padding-top: 14px; }

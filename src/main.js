@@ -8,6 +8,7 @@ import { Effects } from './effects.js';
 import { Game } from './gameLogic.js';
 import { Player } from './player.js';
 import { PlayerPanel } from './playerPanel.js';
+import { GuidePanel } from './guidePanel.js';
 import { RecordPanel } from './recordPanel.js';
 import { PlayerStore } from './records.js';
 import { createStage } from './scene.js';
@@ -41,7 +42,8 @@ const ui = new UI({
   onResult: ({ stage, score, total, cleared }) => recordPanel.show(document.getElementById('run-record'), stage.id, { score, count: total, cleared }, { jingle: true }),
 });
 store.onChange(() => ui.setBests(store.current.records));
-const playerPanel = new PlayerPanel(store);
+const guidePanel = new GuidePanel(store);
+const playerPanel = new PlayerPanel(store, { onRanks: () => guidePanel.open('rank') });
 const game = new Game({ player, course, drone, effects, ui, audio, stage: STAGES[0] });
 selectStage(0);
 ui.setMuted(audio.muted);
@@ -51,6 +53,7 @@ function setMode(next) {
   if (next === mode) return;
   mode = next;
   ui.setMode(mode);
+  playerPanel.renderButton(); // ランクはモードごとに違う
   if (mode === 'sorting') {
     sorting ??= new SortingMode({
       renderer: view.renderer, audio, show: (screen) => ui.show(screen), onTitle: () => sorting.showTitle(),
@@ -104,7 +107,7 @@ const KEYS = {
 };
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+R などは妨げない
-  if (playerPanel.dialog.open || e.target.closest?.('input[type="text"]')) return; // 名前の入力中
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input[type="text"]')) return; // パネルを開いている間・名前の入力中
   if (mode === 'sorting' && e.code !== 'KeyM') {
     sorting.keydown(e);
     return;

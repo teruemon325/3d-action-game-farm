@@ -1,0 +1,68 @@
+/* ---- タイトル画面の「遊び方・ランク」ボタン ---- */
+#guide-button {
+  position: fixed;
+  top: 16px;
+  right: 76px; /* 右端はミュートボタン。プレイヤーボタンはこの左 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 98px;
+  height: 50px;
+  padding: 0;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink);
+  background: rgb(255 253 243 / 0.92);
+  box-shadow: none;
+}
+#guide-button:hover { background: #fff; }
+#guide-button .icon { font-size: 22px; }
+#guide-button .label span { display: block; }
+
+/* ---- 説明のパネル (枠は players.css の dialog と共通) ---- */
+#guide-dialog { width: min(560px, calc(100vw - 24px)); padding-top: 0; }
+.guide-top { position: sticky; top: 0; z-index: 1; margin: 0 -18px 12px; padding: 14px 18px 10px; background: var(--paper); border-bottom: 2px solid #e4e8d4; }
+.guide-page { font-size: 15px; line-height: 1.55; }
+.guide-page h4 { margin: 16px 0 6px; font-size: 16px; color: #23793a; }
+.guide-page :is(ul, ol) { display: grid; gap: 6px; padding: 0; list-style: none; }
+.guide-page .controls li { display: flex; align-items: center; gap: 4px 12px; padding: 5px 12px; border-radius: 10px; background: #f0f3e4; }
+.guide-page .how { flex: 0 0 46%; }
+.guide-page .how .touch-only span { display: inline-block; }
+.guide-page .tips li { padding-left: 1.1em; text-indent: -1.1em; }
+.guide-page .tips li::before { content: '🌱'; display: inline-block; width: 1.5em; margin-left: -0.4em; text-indent: 0; font-size: 0.85em; }
+
+.stage-list li { padding: 7px 12px; border-radius: 12px; background: #f0f3e4; }
+.stage-list b { margin-right: 8px; font-size: 18px; }
+.stage-list div { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; }
+.crop { padding: 1px 9px; border-radius: 999px; background: #fff; font-size: 13px; white-space: nowrap; }
+.crop small { margin-left: 5px; font-size: 12px; color: #c0281f; }
+.crop.rare { background: #ffe9a3; }
+
+.bin-list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.bin-list li { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 10px; background: #f0f3e4; }
+.bin-list i { width: 18px; height: 18px; border-radius: 5px; }
+.bin-list b { margin-left: auto; color: #c0281f; }
+
+.rank-list li { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border: 3px solid transparent; border-radius: 14px; background: #f0f3e4; }
+.rank-list .rank-icon { font-size: 26px; }
+.rank-list b { margin-right: 8px; }
+.rank-list small { display: block; font-size: 13px; line-height: 1.4; color: #55604f; }
+.rank-list small span { white-space: nowrap; }
+.rank-list .done { background: #e3f3df; }
+.rank-list .now { border-color: #2f8a46; background: #fff; }
+.rank-list em { display: inline-block; max-width: 100%; padding: 0 9px; border-radius: 999px; overflow-wrap: anywhere; font-size: 12px; font-style: normal; color: #fff; background: #2f8a46; }
+.guide-page .next { margin-top: 8px; font-size: 14px; color: #a4480a; }
+
+@media (max-width: 460px), (max-aspect-ratio: 11/10) {
+  /* 縦長の画面: 左上に、ミュートボタンと左右対称に置く */
+  #guide-button { left: 16px; right: auto; flex-direction: column; gap: 0; width: 50px; font-size: 10px; line-height: 1.1; }
+  #guide-button .icon { font-size: 15px; line-height: 1.2; }
+}
+@media (max-width: 460px) { #guide-button { top: 8px; left: 8px; } }
+@media (max-height: 480px) {
+  #guide-button { top: 8px; gap: 3px; width: 60px; height: 34px; font-size: 11px; line-height: 1.15; }
+  #guide-button .icon { font-size: 15px; }
+}

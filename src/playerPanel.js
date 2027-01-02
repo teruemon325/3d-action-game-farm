@@ -13,7 +13,8 @@ const el = (tag, className, text) => {
 
 /** タイトル画面のプレイヤー表示ボタンと、選択・登録・削除・ランキングのパネル */
 export class PlayerPanel {
-  constructor(store) {
+  /** onRanks: 「ランク一覧」が押されたとき */
+  constructor(store, { onRanks }) {
     this.store = store;
     this.category = CATEGORIES[0][0];
     this.deleting = null; // 削除の確認を出しているプレイヤー
@@ -29,6 +30,7 @@ export class PlayerPanel {
         <div class="name-row"><input id="new-player-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" enterkeyhint="done" placeholder="なまえ(${NAME_MAX}文字まで)" /><button type="submit">登録</button></div>
         <div class="form-message" role="alert"></div>
       </form>
+      <button type="button" class="to-ranks">🏅 ランク一覧を見る</button>
       <h4>この端末のランキング</h4>
       <div class="ranking-tabs"></div>
       <ol class="ranking"></ol>`;
@@ -37,6 +39,10 @@ export class PlayerPanel {
     this.input = this.$('#new-player-name');
 
     this.button.addEventListener('click', () => this.open());
+    this.$('.to-ranks').addEventListener('click', () => {
+      this.dialog.close();
+      onRanks();
+    });
     this.$('.close').addEventListener('click', () => this.dialog.close());
     this.dialog.addEventListener('click', (e) => { if (e.target === this.dialog) this.dialog.close(); }); // 外側
     this.dialog.addEventListener('close', () => this.button.blur()); // Enter でまた開かないように
@@ -87,10 +93,19 @@ export class PlayerPanel {
   }
 
   #render() {
-    this.button.replaceChildren(el('span', 'icon', '👤'), el('span', 'name', this.store.current.name), el('span', '', '▾'));
-    this.button.setAttribute('aria-label', `プレイヤー: ${this.store.current.name}。押すと切り替え`);
+    this.renderButton();
     this.$('.player-list').replaceChildren(...this.store.everyone.map((p) => this.#row(p)));
     this.#renderRanking();
+  }
+
+  /** タイトル画面のボタン。今のプレイヤーと、選んでいるモードのランクを出す */
+  renderButton() {
+    const { name, records } = this.store.current;
+    const rank = rankFor(document.body.dataset.mode === 'sorting' ? 'sorting' : 'spring', records);
+    const who = el('span', 'who');
+    who.append(el('span', 'name', name), el('span', 'title', `${rank.icon} ${rank.name}`));
+    this.button.replaceChildren(el('span', 'icon', '👤'), who, el('span', '', '▾'));
+    this.button.setAttribute('aria-label', `プレイヤー: ${name}、ランク: ${rank.name}。押すと切り替え`);
   }
 
   #row(player) {

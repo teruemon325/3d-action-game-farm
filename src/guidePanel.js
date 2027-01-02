@@ -1,0 +1,118 @@
+import './guide.css';
+import { CONFIG, HARVEST, RANKS, STAGES } from './config.js';
+import { rankFor } from './records.js';
+import { SORTING } from './sorting/config.js';
+
+const points = (n) => `${n.toLocaleString()}点`;
+const keys = (...names) => names.map((n) => `<kbd>${n}</kbd>`).join('');
+/** PC とスマホで、見ている端末に合うほうだけを出す (表示の切り替えは CSS) */
+const control = (pc, touch, action) =>
+  `<li><span class="how"><span class="keys">${pc}</span><span class="touch-only">${touch}</span></span><span>${action}</span></li>`;
+const crop = (kind) => `<span class="crop${HARVEST[kind].rare ? ' rare' : ''}">${HARVEST[kind].rare ? '★' : ''}${HARVEST[kind].name}<small>${HARVEST[kind].score}</small></span>`;
+
+const RUN_HTML = `
+  <p>ファムロボくんと3レーンの農道を走って、旬の作物を集めながらゴールをめざそう!</p>
+  <h4>そうさ</h4>
+  <ul class="controls">
+    ${control(`${keys('A', 'D')} / ${keys('←', '→')}`, '<span>左右スワイプ /</span> <span>← → ボタン</span>', 'レーン移動')}
+    ${control(keys('Space', '↑', 'W'), '<span>上スワイプ /</span> <span>↑ ボタン</span>', 'ジャンプ')}
+    <li class="keys"><span class="how">${keys('R')}</span><span>はじめからやり直す</span></li>
+  </ul>
+  <h4>コツ</h4>
+  <ul class="tips">
+    <li>木箱とわらロールはジャンプで跳べる。かかしは跳べないので横によけよう。</li>
+    <li>ゴールすると ${points(CONFIG.clearBonus)}のボーナス!</li>
+    <li>冬の雪道はすべって少し行き過ぎる。早めに動こう。</li>
+  </ul>
+  <h4>ステージと作物の得点</h4>
+  <ul class="stage-list">${STAGES.map((s) => `
+    <li><b style="color:${s.accent}">${s.season}</b><span>${s.level}・${s.goalDistance}m</span>
+      <div>${[...Object.keys(s.items), ...(s.rare ? [s.rare.kind] : [])].map(crop).join('')}</div></li>`).join('')}
+  </ul>`;
+
+const SORTING_HTML = `
+  <p>箱庭を歩いて作物を拾い、同じ名前のコンテナへ。${SORTING.duration}秒で何点とれるかな?</p>
+  <h4>そうさ</h4>
+  <ul class="controls">
+    ${control(`${keys('W', 'A', 'S', 'D')} / 矢印`, '左のスティック', 'ファムロボくんの移動')}
+    ${control(keys('Space', 'E'), '右のボタン', '持つ / 入れる / 置く')}
+    <li class="keys"><span class="how">${keys('R')}</span><span>はじめからやり直す</span></li>
+  </ul>
+  <h4>コンテナと得点</h4>
+  <ul class="bin-list">${SORTING.bins.map(({ kind, color }) => `
+    <li><i style="background:${color}"></i>${HARVEST[kind].name}${HARVEST[kind].rare ? '(レア)' : ''}<b>${points(HARVEST[kind].score)}</b></li>`).join('')}
+  </ul>
+  <h4>コツ</h4>
+  <ul class="tips">
+    <li>作物を持つと、入れるコンテナが近くで光る。遠いときは画面上の矢印が目印。</li>
+    <li>続けて正解すると、2コンボ目から ${SORTING.comboBonus}点ずつボーナスが増える(${SORTING.comboMax}コンボまで)。まちがえるとコンボは0にもどるよ。</li>
+  </ul>`;
+
+const RUN_CONDITIONS = RANKS.run.goals.map((goal) => {
+  const scores = STAGES.filter(({ id }) => goal[id] > 0).map(({ id, season }) => `<span>${season} ${goal[id].toLocaleString()}</span>`);
+  return scores.length ? `全季節のベストが ${scores.join(' ')} 点以上` : `${STAGES.map((s) => s.season).join('・')}をすべてゴール`;
+});
+const SORTING_CONDITIONS = RANKS.sorting.steps.map((step) => `ベスト ${points(step)}以上`);
+const RANK_LISTS = [
+  ['run', 'spring', '🏃 農園ランのランク', RANKS.run.names, RUN_CONDITIONS],
+  ['sorting', 'sorting', '📦 スマート選果のランク', RANKS.sorting.names, SORTING_CONDITIONS],
+];
+
+const TABS = [['run', '農園ラン'], ['sorting', 'スマート選果'], ['rank', 'ランク']];
+
+/** タイトル画面の「遊び方・ランク」。内容は設定ファイルの値から作る */
+export class GuidePanel {
+  constructor(store) {
+    this.store = store;
+    this.button = document.getElementById('guide-button');
+    this.dialog = document.createElement('dialog');
+    this.dialog.id = 'guide-dialog';
+    this.dialog.setAttribute('aria-labelledby', 'guide-title');
+    this.dialog.innerHTML = `
+      <div class="guide-top">
+        <div class="dialog-head"><h3 id="guide-title">遊び方・ランク</h3><button type="button" class="close" aria-label="閉じる">✕</button></div>
+        <div class="tabs">${TABS.map(([id, label]) => `<button type="button" data-tab="${id}">${label}</button>`).join('')}</div>
+      </div>
+      <div class="guide-page" data-page="run">${RUN_HTML}</div>
+      <div class="guide-page" data-page="sorting">${SORTING_HTML}</div>
+      <div class="guide-page" data-page="rank"></div>`;
+    document.body.append(this.dialog);
+
+    this.button.addEventListener('click', () => this.open());
+    this.dialog.querySelector('.close').addEventListener('click', () => this.dialog.close());
+    this.dialog.addEventListener('click', (e) => {
+      if (e.target === this.dialog) this.dialog.close(); // 外側
+      const { tab } = e.target.dataset;
+      if (tab) this.#select(tab);
+    });
+    this.dialog.addEventListener('close', () => this.button.blur()); // Enter でまた開かないように
+  }
+
+  /** tab: 'run' | 'sorting' | 'rank' */
+  open(tab = document.body.dataset.mode === 'sorting' ? 'sorting' : 'run') {
+    this.#renderRanks();
+    this.dialog.showModal();
+    this.#select(tab);
+  }
+
+  #select(tab) {
+    this.dialog.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+    this.dialog.querySelectorAll('[data-page]').forEach((p) => { p.hidden = p.dataset.page !== tab; });
+    this.dialog.scrollTop = 0;
+  }
+
+  #renderRanks() {
+    const { name, records } = this.store.current;
+    const page = this.dialog.querySelector('[data-page="rank"]');
+    page.innerHTML = `<p>ランクは、これまでのベスト記録で決まるよ。一度上がったら下がらない!</p>${RANK_LISTS.map(([, key, title, names, conditions]) => {
+      const now = rankFor(key, records);
+      return `<h4>${title}</h4>
+        <ol class="rank-list">${names.map(([icon, label], i) => `
+          <li class="${i === now.level ? 'now' : i < now.level ? 'done' : ''}"><span class="rank-icon" aria-hidden="true">${icon}</span>
+            <div><b>${label}</b>${i === now.level ? '<em></em>' : ''}<small>${i ? conditions[i - 1] : 'はじめのランク'}</small></div></li>`).join('')}
+        </ol>
+        <p class="next">${now.next}</p>`;
+    }).join('')}`;
+    page.querySelectorAll('em').forEach((e) => { e.textContent = `${name}はいまここ`; }); // 名前は必ず textContent で入れる
+  }
+}
