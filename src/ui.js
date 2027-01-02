@@ -6,7 +6,7 @@ export class UI {
   constructor({ stages, onStart, onSelect, onNext, onTitle, onMute, onMode, onResult }) {
     this.cache = {};
     this.onResult = onResult;
-    for (const id of ['drone-box', 'drone-row']) $(id).hidden = !CONFIG.enableAutoDrone;
+    $('drone-row').hidden = !CONFIG.enableDroneItem;
     const actions = { start: onStart, retry: onStart, next: onNext, 'to-title': onTitle, mute: onMute };
     for (const [id, action] of Object.entries(actions)) {
       $(id).addEventListener('click', (e) => {
@@ -103,6 +103,7 @@ export class UI {
     $('progress').style.width = `${Math.min(100, (distance / goal) * 100)}%`;
 
     const active = droneTime > 0;
+    $('drone-box').hidden = !active && !CONFIG.enableAutoDrone; // ゲージがなければ、働いている間だけ出す
     $('drone-box').classList.toggle('active', active);
     this.#text('drone-label', active ? 'ドローン収穫中!' : `ドローンまで ${CONFIG.droneCharge - charge} 個`);
     $('drone-bar').style.width = `${(active ? droneTime / CONFIG.droneDuration : charge / CONFIG.droneCharge) * 100}%`;

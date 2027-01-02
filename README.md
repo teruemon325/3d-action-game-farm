@@ -28,6 +28,7 @@ https://teruemon325.github.io/3d-action-game-farm/
 
 - **障害物**: 木箱とわらロールは跳び越えられます。かかしは跳べないので、横によけます。
 - **冬の雪道**: 足元が滑り、レーンを移ると少し行き過ぎます。早めの操作がコツです。
+- **青いドローン**: 1コースに2回、コース上に出ます。取ると6秒間、まわりの作物を自動で集めてくれます。
 - **クリアボーナス**: ゴールすると 1,000 点入ります。
 
 ### 📦 スマート選果
@@ -164,7 +165,7 @@ npm version 1.1.0 --no-git-tag-version
     ├── course.js         アイテムと障害物の配置
     ├── items.js          アイテムの組み立て(crops.js: 野菜 / gourmet.js: 冬グルメ)
     ├── obstacles.js      障害物
-    ├── drone.js          自動収穫ドローン(通常はOFF)
+    ├── drone.js          自動収穫ドローン
     ├── scene.js          空・山・ライト・カメラ
     ├── scenery.js        農道・畑・木・ゴール
     ├── weather.js        雪・落ち葉・花びら
@@ -200,7 +201,7 @@ npm version 1.1.0 --no-git-tag-version
 | アイテムの名前と得点 | `src/config.js` の `HARVEST` |
 | ランクの称号と条件 | `src/config.js` の `RANKS` |
 | スワイプの反応する距離 | `src/config.js` の `swipeThreshold` |
-| 自動収穫ドローン | `src/config.js` の `enableAutoDrone` を `true` にすると登場 |
+| 青いドローン | `src/config.js` の `enableDroneItem`(アイテムを出すか)、`droneDuration`(働く秒数)、各ステージの `drones`(出る位置)。`enableAutoDrone` を `true` にすると、集めた数に応じて自動でも出動 |
 | 選果の制限時間・作物・コンテナ | `src/sorting/config.js` |
 | 自動選果ロボの出動条件・時間・速さ | `src/sorting/config.js` の `robot` |
 | 音量 | `src/config.js` の `AUDIO` |

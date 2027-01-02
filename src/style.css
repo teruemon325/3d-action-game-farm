@@ -304,7 +304,7 @@ kbd {
 #result-screen .hint { font-size: 14px; }
 
 @media (max-width: 720px) {
-  #hud { grid-template-columns: 1fr 1fr; gap: 8px; inset: 8px 66px auto 8px; }
+  #hud { grid-template-columns: auto minmax(0, 1fr); gap: 8px; inset: 8px 66px auto 8px; }
   .corner { top: 8px; right: 8px; }
   #toast { top: 168px; }
   .hud-progress { grid-column: 1 / -1; grid-row: 2; }
@@ -385,7 +385,7 @@ kbd {
 
 /* 背の低いノートPCなど */
 @media (min-height: 481px) and (max-height: 760px) and (min-width: 721px) {
-  #title-screen { gap: 11px; padding-block: 14px; }
+  #title-screen { gap: 11px; padding-block: 10px; }
   #title-screen h1 { font-size: clamp(30px, 6.6vh, 50px); }
   #title-screen > p { padding-block: 6px; }
   #start { padding-block: 11px; }
@@ -409,7 +409,7 @@ kbd {
   h1 { font-size: 30px; }
   h2 { font-size: 32px; }
   #stages label { width: 84px; padding: 3px 10px; }
-  #stages :is(span, em), #stage-description { display: none; }
+  #stages :is(span, em), #stage-description, #drone-row { display: none; }
   #stages b { font-size: 18px; }
   #stage-title { display: inline; color: var(--accent); }
   #title-screen > p, dl, #result-screen p, .final, .harvest { padding: 5px 14px; font-size: 14px; }
@@ -434,4 +434,8 @@ kbd {
   #modes .mode-card { gap: 2px 4px; padding-inline: 5px; }
   #modes b { font-size: 14px; }
   #result-screen { padding-top: 14px; }
+}
+@media (max-width: 360px) {
+  #hud > .hud-drone { padding: 8px 10px; }
+  .hud-drone .hud-label { font-size: 11px; }
 }

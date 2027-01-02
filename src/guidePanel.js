@@ -22,6 +22,7 @@ const RUN_HTML = `
   <h4>コツ</h4>
   <ul class="tips">
     <li>木箱とわらロールはジャンプで跳べる。かかしは跳べないので横によけよう。</li>
+    ${CONFIG.enableDroneItem ? `<li>青いドローンを取ると、${CONFIG.droneDuration}秒間まわりの作物を自動で集めてくれる。1コースに${STAGES[0].course.drones.length}回のチャンス!</li>` : ''}
     <li>ゴールすると ${points(CONFIG.clearBonus)}のボーナス!</li>
     <li>冬の雪道はすべって少し行き過ぎる。早めに動こう。</li>
   </ul>
@@ -142,7 +143,7 @@ export class GuidePanel {
   #renderRanks() {
     const { name, records } = this.store.current;
     const page = this.dialog.querySelector('[data-page="rank"]');
-    page.innerHTML = `<p>ランクは、これまでのベスト記録で決まるよ。一度上がったら下がらない!</p>${RANK_LISTS.map(([, key, title, names, conditions]) => {
+    page.innerHTML = `<p>ランクは、これまでのベスト記録で決まるよ。点が低い回があっても下がらないよ!</p>${RANK_LISTS.map(([, key, title, names, conditions]) => {
       const now = rankFor(key, records);
       return `<h4>${title}</h4>
         <ol class="rank-list">${names.map(([icon, label], i) => `

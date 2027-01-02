@@ -12,8 +12,9 @@ export const CONFIG = {
 
   clearBonus: 1000,
 
-  enableAutoDrone: false, // true にすると自動収穫ドローンが復活(アイテム・ゲージ・説明文も出る)
-  droneDuration: 6, // ドローンモードの秒数
+  enableDroneItem: true, // コース上に、取ると働く青いドローンを出す
+  enableAutoDrone: false, // true にすると、集めた数のゲージがたまって自動でも出動する
+  droneDuration: 6, // 1回の出動で働く秒数
   droneCharge: 20, // この数を自力で集めるとドローン出動
   droneRange: 16, // 引き寄せる前方距離 (m)
 };
@@ -63,7 +64,7 @@ export const HARVEST = {
  *   arcChance     跳べる障害物の上にアイテムのアーチが出る確率
  *   lineCount     列と列の間に並ぶアイテムの数(奇数、5まで)
  *   mixChance     並びの真ん中が別の種類に変わる確率
- *   drones        青いドローンが出る位置(コース全体に対する割合)。enableAutoDrone が true のときだけ使う
+ *   drones        青いドローンが出る位置(コース全体に対する割合)。enableDroneItem が true のときだけ使う
  * items         出やすさの比率(大きいほどよく出る)
  * rare          レア枠の種類と、1コースに出る個数 [最小, 最大]。null ならレア枠なし
  * featured      プレイ中の画面に個数を出す種類
@@ -187,7 +188,7 @@ export const STAGES = [
     goalDistance: 950,
     speed: [15, 24],
     slide: { response: 13, friction: 0.72 },
-    course: { gap: [19.5, 27], doubleChance: 0.7, arcChance: 0.55, lineCount: 3, mixChance: 0.5, drones: [0.22, 0.5, 0.78] },
+    course: { gap: [19.5, 27], doubleChance: 0.7, arcChance: 0.55, lineCount: 3, mixChance: 0.5, drones: [0.3, 0.65] },
     items: { bakedApple: 42, bakedSweetPotato: 35, hotpot: 23 },
     rare: { kind: 'imonoko', count: [1, 2] },
     featured: 'hotpot',
@@ -220,9 +221,9 @@ export const RANKS = {
     names: [['🌱', '見習いファーマー'], ['🧑‍🌾', '一人前ファーマー'], ['🚜', 'ベテラン農園長'], ['🏅', '収穫マスター'], ['👑', 'ハイテク農園レジェンド']],
     goals: [
       { spring: 0, summer: 0, autumn: 0, winter: 0 },
-      { spring: 10000, summer: 10000, autumn: 13000, winter: 15000 },
-      { spring: 13000, summer: 13500, autumn: 17500, winter: 20000 },
-      { spring: 16000, summer: 16500, autumn: 22000, winter: 25000 },
+      { spring: 12000, summer: 12500, autumn: 15500, winter: 18500 },
+      { spring: 15500, summer: 16500, autumn: 21000, winter: 24500 },
+      { spring: 18500, summer: 20000, autumn: 25500, winter: 30000 },
     ],
   },
   sorting: {

@@ -38,7 +38,7 @@ export class Course {
     this.obstacles = [];
 
     const last = goalDistance - 28;
-    const droneAt = CONFIG.enableAutoDrone ? course.drones.map((t) => t * goalDistance) : [];
+    const droneAt = CONFIG.enableDroneItem ? course.drones.map((t) => t * goalDistance) : [];
     // レア枠はコースを等分した区間に1個ずつ散らす
     const rareCount = rare ? randInt(...rare.count) : 0;
     const rareAt = Array.from({ length: rareCount }, (_, i) => (0.1 + ((i + rand(0.1, 0.8)) / rareCount) * 0.8) * goalDistance);
